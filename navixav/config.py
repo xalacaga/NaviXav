@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -47,6 +49,13 @@ USER_SETTINGS_FILE = user_data_path("user_settings.json")
 
 def _env(name: str, default: str = "") -> str:
     return (os.getenv(name) or default).strip()
+
+
+LOGGER = logging.getLogger(__name__)
+METAR_SOURCES = ("simbrief", "live", "awc", "none")
+# La fenêtre et le panneau MSFS enregistrent depuis deux fils différents, dans
+# le même fichier temporaire.
+_SAVE_LOCK = threading.Lock()
 
 
 def _clamp_float(value: object, default: float, low: float, high: float) -> float:
@@ -295,6 +304,11 @@ class Settings:
                 self.taxi_turn_speed_limit_kt,
             ),
         )
+        raw_metar_source = str(
+            values.get("metar_source", self.metar_source) or "simbrief"
+        ).strip().lower()
+        if raw_metar_source not in METAR_SOURCES:
+            raw_metar_source = self.metar_source
         lan_enabled = bool(values.get("lan_enabled", self.lan_enabled))
         raw_community = str(
             values.get("aircraft_community_path", self.aircraft_community_path or "")
@@ -317,15 +331,17 @@ class Settings:
             simbrief_pilot_id=str(values.get("simbrief_pilot_id", "") or "").strip(),
             simbrief_username=str(values.get("simbrief_username", "") or "").strip(),
             navdata_store=Path(raw_store).expanduser() if raw_store else self.navdata_store,
-            metar_source=str(values.get("metar_source", self.metar_source) or "simbrief")
-            .strip()
-            .lower(),
+            metar_source=raw_metar_source,
             approach_preference=preference or DEFAULT_APPROACH_PREFERENCE,
-            max_tailwind_kt=int(values.get("max_tailwind_kt", self.max_tailwind_kt)),
-            max_crosswind_kt=int(values.get("max_crosswind_kt", self.max_crosswind_kt)),
-            min_runway_length_ft=int(
-                values.get("min_runway_length_ft", self.min_runway_length_ft)
-            ),
+            max_tailwind_kt=int(_clamp_float(
+                values.get("max_tailwind_kt"), self.max_tailwind_kt, 0, 50
+            )),
+            max_crosswind_kt=int(_clamp_float(
+                values.get("max_crosswind_kt"), self.max_crosswind_kt, 0, 100
+            )),
+            min_runway_length_ft=int(_clamp_float(
+                values.get("min_runway_length_ft"), self.min_runway_length_ft, 0, 30000
+            )),
             airport_preferences_path=self.airport_preferences_path,
             aircraft_rnp_capable=bool(
                 values.get("aircraft_rnp_capable", self.aircraft_rnp_capable)
@@ -417,16 +433,29 @@ def load_user_settings(base: Settings, path: Path = USER_SETTINGS_FILE) -> Setti
         return base
     try:
         values = json.loads(path.read_text(encoding="utf-8"))
-        return base.with_user_values(values) if isinstance(values, dict) else base
-    except (OSError, ValueError, TypeError):
+        if not isinstance(values, dict):
+            raise ValueError("objet JSON attendu")
+        return base.with_user_values(values)
+    except OSError as exc:
+        LOGGER.warning("Réglages illisibles : %s", type(exc).__name__)
+        return base
+    except (ValueError, TypeError) as exc:
+        # Le prochain enregistrement écraserait le fichier : il est mis de
+        # côté, pour que les réglages restent récupérables à la main.
+        LOGGER.warning("Réglages endommagés, mis de côté (%s)", type(exc).__name__)
+        try:
+            path.replace(path.with_suffix(".corrupt.json"))
+        except OSError:
+            pass
         return base
 
 
 def save_user_settings(settings: Settings, path: Path = USER_SETTINGS_FILE) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(
-        json.dumps(settings.user_values(), indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    temporary.replace(path)
+    with _SAVE_LOCK:
+        temporary.write_text(
+            json.dumps(settings.user_values(), indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(path)

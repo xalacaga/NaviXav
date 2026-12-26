@@ -142,7 +142,6 @@
       wx_taf_base: "Prévu",
       wx_raw_metar: "METAR brut",
       wx_raw_taf: "TAF brut",
-      wind_calm: "calme",
       observed_ago_minutes: "observé il y a {value} min",
       observed_ago_hours: "observé il y a {value} h",
       observed_ago_days: "observé il y a {value} jours",
@@ -1037,7 +1036,6 @@
       wx_taf_base: "Forecast",
       wx_raw_metar: "Raw METAR",
       wx_raw_taf: "Raw TAF",
-      wind_calm: "calm",
       observed_ago_minutes: "observed {value} min ago",
       observed_ago_hours: "observed {value} h ago",
       observed_ago_days: "observed {value} days ago",
@@ -4415,6 +4413,118 @@
   });
 
   Object.assign(TRANSLATIONS.fr, {
+    pmdg_settings_help: "Une fois le contrat PMDG accepté, la fiche MCDU affiche le CDU des avions PMDG. Rien n’est jamais commandé dans l’avion.",
+    pmdg_licence_open: "Lire le contrat",
+    pmdg_licence_revoke: "Retirer l’acceptation",
+    pmdg_licence_accepted: "Contrat accepté",
+    pmdg_licence_pending: "Contrat non accepté",
+    pmdg_licence_title: "Contrat de licence PMDG",
+    pmdg_licence_intro: "Un avion PMDG est installé. Pour afficher son CDU par le SDK PMDG, NaviXav doit vous faire accepter le contrat de l’éditeur. Sans acceptation, la fiche MCDU reste vide sur les avions PMDG.",
+    pmdg_licence_decline: "Refuser",
+    pmdg_licence_accept: "J’accepte le contrat PMDG",
+    pmdg_licence_loading: "Lecture du contrat…",
+    pmdg_licence_failed: "Contrat PMDG illisible dans l’installation de l’avion.",
+  });
+
+  Object.assign(TRANSLATIONS.en, {
+    pmdg_settings_help: "Once the PMDG agreement is accepted, the MCDU card shows the CDU of PMDG aircraft. Nothing is ever commanded in the aircraft.",
+    pmdg_licence_open: "Read the agreement",
+    pmdg_licence_revoke: "Withdraw acceptance",
+    pmdg_licence_accepted: "Agreement accepted",
+    pmdg_licence_pending: "Agreement not accepted",
+    pmdg_licence_title: "PMDG licence agreement",
+    pmdg_licence_intro: "A PMDG aircraft is installed. To show its CDU through the PMDG SDK, NaviXav must ask you to accept the publisher's agreement. Without acceptance, the MCDU card stays empty on PMDG aircraft.",
+    pmdg_licence_decline: "Decline",
+    pmdg_licence_accept: "I accept the PMDG agreement",
+    pmdg_licence_loading: "Reading the agreement…",
+    pmdg_licence_failed: "The PMDG agreement could not be read from the aircraft installation.",
+  });
+
+  Object.assign(TRANSLATIONS.de, {
+    pmdg_settings_help: "Nach Annahme des PMDG-Vertrags zeigt die MCDU-Karte die CDU der PMDG-Flugzeuge. Im Flugzeug wird nie etwas gesteuert.",
+    pmdg_licence_open: "Vertrag lesen",
+    pmdg_licence_revoke: "Zustimmung widerrufen",
+    pmdg_licence_accepted: "Vertrag angenommen",
+    pmdg_licence_pending: "Vertrag nicht angenommen",
+    pmdg_licence_title: "PMDG-Lizenzvertrag",
+    pmdg_licence_intro: "Ein PMDG-Flugzeug ist installiert. Um seine CDU über das PMDG-SDK anzuzeigen, muss NaviXav Sie den Vertrag des Herausgebers annehmen lassen. Ohne Zustimmung bleibt die MCDU-Karte bei PMDG-Flugzeugen leer.",
+    pmdg_licence_decline: "Ablehnen",
+    pmdg_licence_accept: "Ich nehme den PMDG-Vertrag an",
+    pmdg_licence_loading: "Vertrag wird gelesen…",
+    pmdg_licence_failed: "Der PMDG-Vertrag konnte in der Flugzeuginstallation nicht gelesen werden.",
+  });
+
+  Object.assign(TRANSLATIONS.es, {
+    pmdg_settings_help: "Con el contrato de PMDG aceptado, la ficha MCDU muestra el CDU de los aviones PMDG. Nunca se acciona nada en el avión.",
+    pmdg_licence_open: "Leer el contrato",
+    pmdg_licence_revoke: "Retirar la aceptación",
+    pmdg_licence_accepted: "Contrato aceptado",
+    pmdg_licence_pending: "Contrato no aceptado",
+    pmdg_licence_title: "Contrato de licencia de PMDG",
+    pmdg_licence_intro: "Hay un avión PMDG instalado. Para mostrar su CDU mediante el SDK de PMDG, NaviXav debe pedirle que acepte el contrato del editor. Sin aceptación, la ficha MCDU queda vacía en los aviones PMDG.",
+    pmdg_licence_decline: "Rechazar",
+    pmdg_licence_accept: "Acepto el contrato de PMDG",
+    pmdg_licence_loading: "Leyendo el contrato…",
+    pmdg_licence_failed: "No se pudo leer el contrato de PMDG en la instalación del avión.",
+  });
+
+  Object.assign(TRANSLATIONS.it, {
+    pmdg_settings_help: "Con il contratto PMDG accettato, la scheda MCDU mostra il CDU degli aerei PMDG. Nell'aereo non viene mai comandato nulla.",
+    pmdg_licence_open: "Leggi il contratto",
+    pmdg_licence_revoke: "Ritira l'accettazione",
+    pmdg_licence_accepted: "Contratto accettato",
+    pmdg_licence_pending: "Contratto non accettato",
+    pmdg_licence_title: "Contratto di licenza PMDG",
+    pmdg_licence_intro: "È installato un aereo PMDG. Per mostrare il suo CDU tramite l'SDK PMDG, NaviXav deve farti accettare il contratto dell'editore. Senza accettazione, la scheda MCDU resta vuota sugli aerei PMDG.",
+    pmdg_licence_decline: "Rifiuta",
+    pmdg_licence_accept: "Accetto il contratto PMDG",
+    pmdg_licence_loading: "Lettura del contratto…",
+    pmdg_licence_failed: "Impossibile leggere il contratto PMDG nell'installazione dell'aereo.",
+  });
+
+  Object.assign(TRANSLATIONS.pt, {
+    pmdg_settings_help: "Com o contrato PMDG aceite, a ficha MCDU mostra o CDU dos aviões PMDG. Nada é alguma vez comandado no avião.",
+    pmdg_licence_open: "Ler o contrato",
+    pmdg_licence_revoke: "Retirar a aceitação",
+    pmdg_licence_accepted: "Contrato aceite",
+    pmdg_licence_pending: "Contrato não aceite",
+    pmdg_licence_title: "Contrato de licença PMDG",
+    pmdg_licence_intro: "Está instalado um avião PMDG. Para mostrar o seu CDU através do SDK PMDG, o NaviXav tem de lhe pedir que aceite o contrato do editor. Sem aceitação, a ficha MCDU fica vazia nos aviões PMDG.",
+    pmdg_licence_decline: "Recusar",
+    pmdg_licence_accept: "Aceito o contrato PMDG",
+    pmdg_licence_loading: "A ler o contrato…",
+    pmdg_licence_failed: "Não foi possível ler o contrato PMDG na instalação do avião.",
+  });
+
+  Object.assign(TRANSLATIONS.nl, {
+    pmdg_settings_help: "Met de PMDG-overeenkomst aanvaard toont de MCDU-kaart de CDU van PMDG-toestellen. Er wordt nooit iets in het toestel bediend.",
+    pmdg_licence_open: "Overeenkomst lezen",
+    pmdg_licence_revoke: "Aanvaarding intrekken",
+    pmdg_licence_accepted: "Overeenkomst aanvaard",
+    pmdg_licence_pending: "Overeenkomst niet aanvaard",
+    pmdg_licence_title: "PMDG-licentieovereenkomst",
+    pmdg_licence_intro: "Er is een PMDG-toestel geïnstalleerd. Om de CDU via de PMDG-SDK te tonen, moet NaviXav u de overeenkomst van de uitgever laten aanvaarden. Zonder aanvaarding blijft de MCDU-kaart leeg bij PMDG-toestellen.",
+    pmdg_licence_decline: "Weigeren",
+    pmdg_licence_accept: "Ik aanvaard de PMDG-overeenkomst",
+    pmdg_licence_loading: "Overeenkomst wordt gelezen…",
+    pmdg_licence_failed: "De PMDG-overeenkomst kon niet worden gelezen in de installatie van het toestel.",
+  });
+
+  Object.assign(TRANSLATIONS.pl, {
+    pmdg_settings_help: "Po zaakceptowaniu umowy PMDG karta MCDU pokazuje CDU samolotów PMDG. W samolocie nic nigdy nie jest sterowane.",
+    pmdg_licence_open: "Przeczytaj umowę",
+    pmdg_licence_revoke: "Wycofaj akceptację",
+    pmdg_licence_accepted: "Umowa zaakceptowana",
+    pmdg_licence_pending: "Umowa niezaakceptowana",
+    pmdg_licence_title: "Umowa licencyjna PMDG",
+    pmdg_licence_intro: "Zainstalowano samolot PMDG. Aby pokazać jego CDU przez SDK PMDG, NaviXav musi poprosić o akceptację umowy wydawcy. Bez akceptacji karta MCDU pozostaje pusta w samolotach PMDG.",
+    pmdg_licence_decline: "Odrzuć",
+    pmdg_licence_accept: "Akceptuję umowę PMDG",
+    pmdg_licence_loading: "Odczyt umowy…",
+    pmdg_licence_failed: "Nie udało się odczytać umowy PMDG z instalacji samolotu.",
+  });
+
+  Object.assign(TRANSLATIONS.fr, {
     tod_prepare: "Préparer la descente · {distance} NM",
     tod_imminent: "TOD imminent · {distance} NM",
     alert_tod_prepare: "Préparation TOD",
@@ -5987,6 +6097,13 @@
     "#chartfox-settings-status": "chartfox_disconnected",
     "#chartfox-connect": "chartfox_connect",
     "#chartfox-disconnect": "chartfox_disconnect",
+    "#pmdg-settings-help": "pmdg_settings_help",
+    "#pmdg-licence-open": "pmdg_licence_open",
+    "#pmdg-licence-revoke": "pmdg_licence_revoke",
+    "#pmdg-licence-title": "pmdg_licence_title",
+    "#pmdg-licence-intro": "pmdg_licence_intro",
+    "#pmdg-licence-decline": "pmdg_licence_decline",
+    "#pmdg-licence-accept": "pmdg_licence_accept",
     "#settings-cancel": "cancel",
     '#settings-form button[type="submit"]': "save",
   };

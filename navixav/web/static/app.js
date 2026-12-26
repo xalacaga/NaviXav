@@ -677,6 +677,7 @@ const GUIDE_TERM_KEYS = {
     general: "settings_section_general", flight: "settings_section_flight",
     audio: "settings_audio_title",
     display: "settings_section_display", traffic: "settings_section_traffic",
+    turbulence: "settings_section_turbulence",
     msfs_panel: "settings_section_msfs_panel", connections: "settings_section_connections",
     aircraft_procedures: "aircraft_settings_title", about: "settings_section_about",
     changelog: "changelog_title",
@@ -2434,6 +2435,98 @@ async function loadChartFoxStatus() {
     status.className = "badge warn";
     return { connected: false, error: String(error) };
   }
+}
+
+/*
+ * Contrat PMDG (§ 1.t) : tout logiciel utilisant le SDK PMDG doit afficher
+ * le contrat de l'éditeur et le faire accepter manuellement. Le texte est lu
+ * dans l'installation de l'avion ; le serveur ne lit pas le CDU PMDG tant
+ * que l'empreinte de ce texte n'a pas été acceptée.
+ */
+const PMDG_DECLINED_KEY = "navixav-pmdg-licence-declined";
+let pmdgLicenceDigest = "";
+
+function renderPmdgLicenceStatus(payload = {}) {
+  show($("pmdg-settings"), Boolean(payload.available));
+  const status = $("pmdg-settings-status");
+  status.textContent = t(payload.accepted ? "pmdg_licence_accepted" : "pmdg_licence_pending");
+  status.className = `badge${payload.accepted ? " ok" : ""}`;
+  show($("pmdg-licence-revoke"), Boolean(payload.accepted));
+}
+
+async function loadPmdgLicence() {
+  try {
+    const response = await fetch("/api/pmdg/licence", { cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.detail || response.statusText);
+    renderPmdgLicenceStatus(payload);
+    return payload;
+  } catch (error) {
+    show($("pmdg-settings"), false);
+    return { available: false };
+  }
+}
+
+async function openPmdgLicence() {
+  const dialog = $("pmdg-licence-dialog");
+  const text = $("pmdg-licence-text");
+  text.textContent = t("pmdg_licence_loading");
+  $("pmdg-licence-accept").disabled = true;
+  if (!dialog.open) dialog.showModal();
+  try {
+    const response = await fetch("/api/pmdg/licence?text=true", { cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok || !payload.text) throw new Error(payload.detail || "");
+    pmdgLicenceDigest = payload.sha256;
+    text.textContent = payload.text;
+    text.scrollTop = 0;
+    $("pmdg-licence-accept").disabled = Boolean(payload.accepted);
+  } catch (error) {
+    text.textContent = t("pmdg_licence_failed");
+  }
+}
+
+async function acceptPmdgLicence() {
+  $("pmdg-licence-accept").disabled = true;
+  try {
+    const response = await fetch("/api/pmdg/licence", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sha256: pmdgLicenceDigest }),
+    });
+    if (!response.ok) {
+      // Le texte a changé entre l'affichage et le clic : il faut le relire.
+      await openPmdgLicence();
+      return;
+    }
+    localStorage.removeItem(PMDG_DECLINED_KEY);
+    $("pmdg-licence-dialog").close();
+  } finally {
+    await loadPmdgLicence();
+  }
+}
+
+function declinePmdgLicence() {
+  if (pmdgLicenceDigest) localStorage.setItem(PMDG_DECLINED_KEY, pmdgLicenceDigest);
+  $("pmdg-licence-dialog").close();
+}
+
+async function revokePmdgLicence() {
+  await fetch("/api/pmdg/licence", { method: "DELETE" }).catch(() => null);
+  await loadPmdgLicence();
+}
+
+/** Propose le contrat une fois par texte, sans recouvrir une autre fenêtre. */
+async function promptPmdgLicence() {
+  const payload = await loadPmdgLicence();
+  if (!payload.available || payload.accepted) return;
+  if (localStorage.getItem(PMDG_DECLINED_KEY) === payload.sha256) return;
+  const busy = document.querySelector("dialog[open]");
+  if (busy) {
+    busy.addEventListener("close", () => { void promptPmdgLicence(); }, { once: true });
+    return;
+  }
+  await openPmdgLicence();
 }
 
 async function connectChartFox() {
@@ -10061,13 +10154,29 @@ function minimaEditor(plan, minima) {
   return wrapper;
 }
 
-function aircraftFmsProfile(plan) {
+/*
+ * Constructeur de l'avion chargé dans MSFS, d'après son titre. L'avion du
+ * simulateur fait foi : un OFP préparé pour un A320 ne doit pas présenter un
+ * MCDU Airbus quand c'est un Boeing qui est au parking.
+ */
+function loadedAircraftMaker(title) {
+  const text = String(title || "").trim();
+  if (!text) return null;
+  // PMDG n'édite pas que des Boeing : son DC-6 n'a pas de CDU.
+  if (/\bDC-?\d/i.test(text)) return "other";
+  if (/airbus|fenix|fly ?by ?wire|A3[0-8][0-9]|A2[01]N|A220|BCS[13]/i.test(text)) return "airbus";
+  if (/boeing|pmdg|ifly|B7[0-8][0-9]|(?:^|[^0-9])7[0-8]7(?:[^0-9]|$)|737 ?MAX/i.test(text)) return "boeing";
+  return "other";
+}
+
+function aircraftFmsProfile(plan, loadedTitle = latestAircraft?.title) {
   const code = String(plan.aircraft || "").trim().toUpperCase();
   const name = String(plan.aircraft_name || "").trim();
-  if (
-    /^(?:A30[06B]|A31[089]|A32[01]|A20N|A21N|A33[23789]|A34[2356]|A35[9K]|A388|BCS[13])$/.test(code)
-    || /airbus/i.test(name)
-  ) {
+  const loaded = loadedAircraftMaker(loadedTitle);
+  const plannedAirbus = /^(?:A30[06B]|A31[089]|A32[01]|A20N|A21N|A33[23789]|A34[2356]|A35[9K]|A388|BCS[13])$/.test(code)
+    || /airbus/i.test(name);
+  const plannedBoeing = /^B(?:7[0-9A-Z]{2}|3[7-9X][0-9A-Z])$/.test(code) || /boeing/i.test(name);
+  if (loaded ? loaded === "airbus" : plannedAirbus) {
     return {
       kind: "airbus",
       label: "MCDU",
@@ -10082,7 +10191,7 @@ function aircraftFmsProfile(plan) {
       starTransition: "TRANS",
     };
   }
-  if (/^B(?:7[0-9A-Z]{2}|3[7-9X][0-9A-Z])$/.test(code) || /boeing/i.test(name)) {
+  if (loaded ? loaded === "boeing" : plannedBoeing) {
     return {
       kind: "boeing",
       label: "CDU",
@@ -10116,7 +10225,9 @@ function renderMcdu(plan) {
   const panel = $("panel-mcdu");
   panel.innerHTML = "";
   const minima = loadMinima(plan);
-  const profile = aircraftFmsProfile(plan);
+  const loadedTitle = String(latestAircraft?.title || "").trim();
+  const plannedTitle = plan.aircraft_name || plan.aircraft || "";
+  const profile = aircraftFmsProfile(plan, loadedTitle);
   // Ce que l'avion contient, avant ce qu'il faudrait y saisir : la
   // vérification FMGC puis le miroir de son écran ouvrent la fiche.
   const fmsCheckCard = el("section", "card fms-check hidden");
@@ -10129,7 +10240,7 @@ function renderMcdu(plan) {
   const profileHeader = el("div", "mcdu-profile");
   profileHeader.append(
     el("div", "card-kicker", tf("mcdu_kicker", { system: profile.label })),
-    el("h2", null, plan.aircraft_name || plan.aircraft || t("mcdu_unknown_aircraft")),
+    el("h2", null, loadedTitle || plannedTitle || t("mcdu_unknown_aircraft")),
     el(
       "p",
       null,
@@ -10138,6 +10249,11 @@ function renderMcdu(plan) {
         : tf("mcdu_profile_note", { system: profile.label })
     )
   );
+  if (loadedTitle && plannedTitle) {
+    const badges = el("div", "route-meta");
+    badges.append(el("span", "badge", `${t("acf_planned_simbrief")} · ${plannedTitle}`));
+    profileHeader.append(badges);
+  }
   panel.append(profileHeader);
   const screen = el("div", "mcdu");
   const d = plan.dispatch || {};
@@ -11699,6 +11815,8 @@ function applyAircraftState(aircraft) {
   latestAircraft = aircraft;
   if (currentPlan && String(aircraft?.title || "").trim() !== renderedAircraftTitle) {
     renderAircraft(currentPlan, aircraft);
+    // Changement d'appareil : la fiche MCDU/CDU suit l'avion chargé.
+    renderMcdu(currentPlan);
   }
   if (currentChart) {
     const point = projectToChart(aircraft.latitude, aircraft.longitude);
@@ -11753,7 +11871,10 @@ async function pollLive() {
         updateGroundHud();
         updateRouteStripProgress(null);
         latestAircraft = null;
-        if (currentPlan && renderedAircraftTitle) renderAircraft(currentPlan, null);
+        if (currentPlan && renderedAircraftTitle) {
+          renderAircraft(currentPlan, null);
+          renderMcdu(currentPlan);
+        }
         updateFlightPanel(null);
         updateTurnaround(null);
         updateDispatchLive(null);
@@ -12766,6 +12887,11 @@ initCameraControls();
 initTowerSettings();
 $("chartfox-connect").addEventListener("click", connectChartFox);
 $("chartfox-disconnect").addEventListener("click", disconnectChartFox);
+$("pmdg-licence-open").addEventListener("click", openPmdgLicence);
+$("pmdg-licence-revoke").addEventListener("click", revokePmdgLicence);
+$("pmdg-licence-accept").addEventListener("click", acceptPmdgLicence);
+$("pmdg-licence-decline").addEventListener("click", declinePmdgLicence);
+$("pmdg-licence-close").addEventListener("click", () => $("pmdg-licence-dialog").close());
 $("update-install").addEventListener("click", handleUpdateButton);
 $("changelog-open").addEventListener("click", openChangelog);
 $("guide-open").addEventListener("click", openGuide);
@@ -12950,6 +13076,7 @@ async function initialiseApplication() {
       checkForUpdates();
       if (status.plan_configured) await buildPlan();
       await openVersionHistoryAfterUpdate(status);
+      void promptPmdgLicence();
     }
   } catch (error) {
     showBanner("error", "Initialisation impossible", [String(error)]);

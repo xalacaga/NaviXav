@@ -23,6 +23,11 @@ _WIND_RE = re.compile(
 _QNH_RE = re.compile(r"\bQ(?P<hpa>\d{4})\b")
 _ALTIMETER_RE = re.compile(r"\bA(?P<hundredths>\d{4})\b")
 
+# Une tendance annonce le futur, et la section RMK porte des groupes libres : ni
+# l'une ni l'autre ne décrit le vent observé. Sans cette coupure, « /////KT …
+# BECMG 24025KT » (anémomètre en panne) donnait la prévision pour l'observation.
+_AFTER_OBSERVATION_RE = re.compile(r"\s(?:TEMPO|BECMG|RMK)\b")
+
 _UNIT_TO_KT = {"KT": 1.0, "MPS": 1.94384, "KMH": 0.539957}
 
 
@@ -33,7 +38,7 @@ def parse_wind(metar: str | None) -> WindInfo:
 
     text = metar.strip()
     qnh_hpa, altimeter_inhg = _parse_pressure(text)
-    match = _WIND_RE.search(text)
+    match = _WIND_RE.search(_AFTER_OBSERVATION_RE.split(text, maxsplit=1)[0])
     if not match:
         return WindInfo(
             raw_metar=text,

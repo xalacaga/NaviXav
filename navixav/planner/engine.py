@@ -46,7 +46,7 @@ from navixav.navdata.base import (
 from navixav.planner.runway import RunwayScore, margin_between_best_two, score_runways
 from navixav.preferences import AirportPreferences
 from navixav.simbrief.parser import OfpSummary
-from navixav.weather.briefing import build_briefing
+from navixav.weather.briefing import build_briefing, is_live_source
 from navixav.weather.metar import fetch_metar, parse_wind
 
 LOGGER = logging.getLogger(__name__)
@@ -132,6 +132,8 @@ class CompletionEngine:
             settings.airport_preferences_path
         )
         self._warnings: list[str] = []
+        # Terrains dont le METAR retenu vient du service en direct.
+        self._live_metars: set[str] = set()
         self._planned_nm: float | None = None
 
     # ------------------------------------------------------------------ #
@@ -143,6 +145,7 @@ class CompletionEngine:
     ) -> FlightPlan:
         overrides = overrides or PlannerOverrides()
         self._warnings = []
+        self._live_metars = set()
         # Un aller-retour ramène la route directe à zéro : c'est la distance
         # annoncée par le plan qui dit alors jusqu'où le vol s'éloigne.
         self._planned_nm = ofp.dispatch.route_distance_nm
@@ -273,7 +276,8 @@ class CompletionEngine:
         try:
             briefing = build_briefing(
                 ofp,
-                metar_source=self.settings.metar_source,
+                metar_source=self.settings.effective_metar_source,
+                live_airports=frozenset(self._live_metars),
                 departure_metar=plan.departure.wind.raw_metar if plan.departure else None,
                 arrival_metar=plan.arrival.wind.raw_metar if plan.arrival else None,
             )
@@ -1411,19 +1415,25 @@ class CompletionEngine:
         if forced_metar:
             return parse_wind(forced_metar)
 
-        source = self.settings.metar_source
+        source = self.settings.effective_metar_source
         if source == "none":
             return WindInfo()
-        if source == "awc":
+        # L'interface enregistre « live » et le fichier .env « awc » : ne
+        # reconnaître que le second faisait choisir la piste sur le METAR de
+        # l'OFP, parfois vieux de plusieurs heures, malgré le réglage.
+        live_wanted = is_live_source(source)
+        if live_wanted:
             live = fetch_metar(icao)
             if live:
+                self._live_metars.add(icao)
                 return parse_wind(live)
             self._warn(f"METAR indisponible pour {icao} ; repli sur l'OFP SimBrief.")
 
         wind = parse_wind(ofp_metar)
-        if wind.raw_metar is None and source != "awc":
+        if wind.raw_metar is None and not live_wanted:
             live = fetch_metar(icao)
             if live:
+                self._live_metars.add(icao)
                 return parse_wind(live)
             self._warn(f"Aucun METAR pour {icao} : sélection de piste dégradée.")
         return wind

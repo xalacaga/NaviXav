@@ -448,6 +448,27 @@ def test_recent_simvars_can_fail_without_hiding_historical_configuration(monkeyp
     assert configuration.interactive_points_crash_risk is None
 
 
+@pytest.mark.parametrize(
+    ("pressure", "expected"), [(1013.1875, None), (1008.0, False)]
+)
+def test_unwired_std_flag_defers_to_standard_pressure(monkeypatch, pressure, expected):
+    # PMDG 737: 1013 hPa displayed in STD while KOHLSMAN SETTING STD stays 0.
+    class UnwiredStdClient(FakeClient):
+        def read_simvars(self, variables, timeout_s=2.0):
+            result = super().read_simvars(variables, timeout_s)
+            if variables == _MODERN_CONFIGURATION_VARIABLES:
+                result["KOHLSMAN SETTING STD:1"] = 0.0
+                result["KOHLSMAN SETTING MB EX1:1"] = pressure
+            return result
+
+    source = SimConnectSource()
+    monkeypatch.setattr(source, "_connect", lambda: UnwiredStdClient())
+    configuration = source.read().configuration
+
+    assert configuration.altimeter_std is expected
+    assert configuration.altimeter_hpa == pressure
+
+
 def test_light_mask_restores_states_missing_from_individual_simvars(monkeypatch):
     """Les avions complexes peuvent ne renseigner que le masque officiel."""
 

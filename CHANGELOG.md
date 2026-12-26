@@ -23,7 +23,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Cockpit audio settings are now grouped into clear cards for callouts, radio ambience and offline ATC, with long explanations tucked away; a new ATC switch in Flight tracking turns offline ATC and interphone on or off immediately and stays synchronized with Settings.
 - Turnaround module with GSX Pro: a live top view of the aircraft at its stand, for any aircraft — the cabin fills row by row as passengers board, holds and wing tanks load, and stairs, jetway, catering, fuel truck, belt loaders, GPU and pushback tug come and go; a turnaround timeline measures each service's rate and estimates the TOBT against the OFP departure time with the critical path; a final load and trim sheet compares passengers, ZFW, fuel and TOW with the OFP and flags any LMC; on arrival, estimated docking guidance shows the distance to the stop point, also on the taxi diagram; pushback is drawn on the taxi diagram, starts the block-off time, and the turnaround times are kept in the logbook; Flight tracking keeps a one-line GSX summary; seats and holds come from the aircraft itself when it publishes them (Fenix EFB, or MSFS payload stations), with a warning when GSX boarded passengers the aircraft has not loaded; docking guidance uses the stop point measured on your own aircraft; service durations GSX does not publish are learned from your turnarounds; milestones are announced by voice; the Turnaround tab only appears when GSX Pro is installed.
 - Callout and alarm volume: a slider in the voice settings sets the volume of voice callouts and of the taxi overspeed beep, saved on this device; releasing it plays a sample at the chosen level.
-- Official website: the original visual identity, layout and navigation are retained; a bilingual Updates section in the established design summarizes versions 1.5 through 1.9 and the pending release, and the site now states MSFS 2024-only compatibility.
 - Offline tower: on departure, a simulated controller with a VHF radio effect talks to the loaded flight — line up and wait at the holding point, takeoff clearance with the measured wind once lined up, then handoff to the departure frequency after takeoff; it uses the OFP callsign (with the airline's radio callsign when known), the planned runway and the airport frequencies, speaks French at French airports when the interface is in French and English elsewhere, and stays silent when VATSIM or IVAO traffic is selected; a switch and a Listen button are in the settings; a natural voice is available as an option — offered by the installer, and downloadable from the settings for existing installations (about 90 MB, offline afterwards): the tower then speaks whole sentences synthesized on the computer, with the controller's natural phrasing; without it, recorded phrases are used.
 - Radio and interphone for the whole flight, with the natural voice: clearance delivery at the stand (destination, SID, runway, squawk), boarding completed from the cabin crew, loadsheet ready from the ramp, pushback approved by ground then taxi clearance along the route NaviXav computed, and on arrival the stand assignment and chocks in; controllers speak on the radio with a VHF effect, the cabin and ground crew on the interphone, each with their own voice; the ground crew only accompanies native MSFS pushbacks, as GSX already voices its own.
 - Lighter map and taxi toolbars: a single row with the two airports as a switch, view controls grouped together, and two menus — Display and Traffic — listing the layers with small switches, the number of active layers and a traffic indicator.
@@ -53,10 +52,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - ATC radio ambience: optional English radio exchanges play in the background according to the flight phase — ground, tower, approach or centre — with a VHF radio effect, several controller and crew voices, fully offline; they pause during NaviXav callouts and the volume is adjustable in the settings.
 - Live weather map: optional RainViewer precipitation radar, active SIGMETs and departure/arrival METAR wind barbs are drawn directly over the flight map, with locally remembered layer switches, visible timestamps and source attribution.
 
-### Changed
-
-- Ajout meteo dans carte et ambiance ATC.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.8.0] - 2026-11-08
@@ -78,10 +73,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Saving the settings is immediate again: the aircraft thumbnails of the installed-aircraft list no longer reread thousands of Community files each and no longer hold up the rest of the application.
 - The weather warnings “in LIFR conditions” and “weather unavailable” are no longer shown in French when another interface language is selected.
 
-### Changed
-
-- Mettre en cache la lecture des aircraft.cfg de Community.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.7.4] - 2026-10-11
@@ -99,10 +90,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - OpenSky is polled much more often at the start of a flight, about every 30 seconds: the public allowance is spread over a flight rather than a whole day.
 - The first load of an airport no longer waits nearly a minute: NaviXav now looks up the ILS and fixes in the airport’s own region instead of going through those of every airport already known, and recovers ILS frequencies it wrongly reported as missing, such as EGCC runway 23R.
 
-### Changed
-
-- Correction bug et ajout logbook.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.7.3] - 2026-09-16
@@ -119,10 +106,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Map: the TOC marker no longer follows the aircraft. It is fixed where the climb actually ends, even when ATC has assigned a level other than the planned one, and is only recomputed if the climb resumes (step climb). Restarted in flight, NaviXav no longer places the TOC under the aircraft: it uses the SimBrief profile's TOC, or does not show one. With an MSFS plan, the flight is recognised by its content rather than by the file date, which MSFS rewrites at every load: the flight log and the recovered TOC survive a restart.
 - Alerts: the “Unsafe opening detected” alert, taken from the MSFS safety signal, is removed. It fired on doors or hatches the pilot opens on purpose on the ground.
 
-### Changed
-
-- News.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.7.2] - 2026-09-12
@@ -130,10 +113,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 ### Fixed
 
 - The OpenStreetMap basemap now sends the required local origin and is no longer blocked by a 403 error.
-
-### Changed
-
-- Coorection bug openstreetmap.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -145,13 +124,7 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 ### Fixed
 
-- Pre-build validation no longer depends on the current MSFS flight or personal settings for IVAO and VATSIM traffic tests.
 - Static traffic reserves the area around the player before limiting aircraft numbers, allowing other available stands to be used. The missing MSFS stands message now uses the actual number of stands read.
-
-### Changed
-
-- Correctif.
-- Ajout documentation constructeur.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -182,7 +155,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - The NaviXav window and the MSFS panel no longer announce two different traffic sources: the window re-reads the real setting every three seconds and follows what the service injects, instead of keeping the one it showed before the change made in the simulator.
 - Traffic shows progress, confirmed MSFS creations and errors on the map and taxi chart; static traffic shares its cache and quickly retries unavailable stands; dedicated animation smooths movement.
 - Traffic animation uses a dedicated SimConnect connection: position reads, presence checks and aircraft creation no longer suspend movement of existing aircraft; diagnostics record the achieved update rate and longest interval between updates.
-- Documentation in all eight languages now matches controls, traffic limits, MSFS-panel updates, remaining time and Fenix readings; older presentation copy is clarified.
 - Changing a setting unrelated to traffic no longer restarts injection or existing aircraft. Source, model and active static-traffic settings still take effect. Modules share a timestamped MSFS sample for at most 250 ms; injection takes the player position and altitude from the same state. An expired sample or failed connection does not supply an old position as if it were current.
 - On the ground, a stop report cancels prediction and smoothing converges on the reported parking position without retaining momentum. Without a new motion report, prediction slows down and its window is limited to five seconds; transitions remain gradual. Small position variations of an already parked aircraft are filtered. These rules use source positions, without building detection.
 - Periodic position, traffic, VATSIM controller and simulator status reads prevent overlapping requests for the same read and discard responses made obsolete by a context change. On the Taxi view, a temporary error retains the last positions for at most ten seconds after the last successful report, with a warning. A confirmed empty report or disabling traffic clears positions immediately.
@@ -200,10 +172,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Release preparation no longer mistakes the local 127.0.0.1 address in publishing copy for an old NaviXav version.
 - Traffic settings again provide a radius and maximum aircraft count for every source. Defaults are 40 NM and 10 aircraft; nearest aircraft are retained first and every change cleanly restarts selection and injection.
 - OpenSky real-world traffic no longer exhausts its public quota with one-minute refreshes: anonymous snapshots are spaced four minutes apart, an HTTP 429 response suspends requests for OpenSky’s requested delay, and identical errors no longer fill the log several times per second. The window and MSFS panel then explicitly show “OpenSky daily quota exhausted” and explain the automatic retry.
-
-### Changed
-
-- Ajouts et corrections.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -264,10 +232,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - An aircraft publishing no callsign is given a stable generic one, instead of its hexadecimal address or an empty field that the simulator would show as a missing registration.
 - Traffic injection now owns its own lifecycle: its state can be queried instead of being locked inside the web service, so a stopped injection can no longer pass for a healthy one.
 
-### Changed
-
-- Integration trafic.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.5.3] - 2026-08-28
@@ -276,10 +240,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 - Airports missing from the cache are imported from the simulator again: runway lighting was read with the wrong field width, which lost the whole airport and left its ground chart unavailable.
 - An unavailable ground chart now says why — airport missing from the database — instead of reporting a network error, and unknown lighting intensity is no longer shown as off.
-
-### Changed
-
-- Bug correction.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -293,10 +253,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 - ChartFox charts delivered as images now fit the width of the Charts panel and follow the zoom buttons; they opened oversized and the controls had no effect.
 
-### Changed
-
-- Mise a jout varsim.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.5.1] - 2026-08-28
@@ -304,10 +260,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 ### Fixed
 
 - PDFs in Charts now fit the available width instead of opening oversized, with controls to zoom out, zoom in or restore the fitted view.
-
-### Changed
-
-- Bug mineur.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -334,11 +286,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Thunderstorms with no observed precipitation are now reported: the TS, VCTS and VCSH groups were ignored by the METAR decoding. The "PO" in "TEMPO" is no longer read as dust whirls either.
 - SIDs finally appear on the map: their path, fixes and published constraints were missing whenever one procedure served two runway ends, which is the case at almost every major airport. The departure was reduced to a straight line to the first en route fix. STARs also regain their final portion, specific to the landing runway. The navigation database is refreshed from the simulator automatically at the next start.
 
-### Changed
-
-- Reformuler l'annonce ChartFox de la 1.5.0.
-- Ajout fonctionnalite et correction bugs.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.17] - 2026-08-09
@@ -352,10 +299,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 - Ground taxi messages — unknown taxiway, stand not found, runway not served — now follow the interface language. They were shown in French whatever language was selected.
 
-### Changed
-
-- Ajout fonctionnalites.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.16] - 2026-08-08
@@ -368,10 +311,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Top of Descent now honours the published altitude ceilings of the STAR and the approach, and reads altitude in the standard atmosphere like a flight level.
 - The vertical speed required for the next constraint is now compared with the indicated altitude, the only one comparable with a published constraint.
 
-### Changed
-
-- Correction bug TOD.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.15] - 2026-08-08
@@ -382,12 +321,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - The automatic update now really installs itself: the helper that waits for NaviXav to close was started without any console and died immediately, so the update was announced as scheduled and the application reopened on the previous version. The helper also keeps its own log next to the installer, so a future failure can be diagnosed.
 - Downloaded installers no longer pile up: each update sweeps the previous ones, and the installer does the same once it finishes. Half a gigabyte had accumulated on a machine followed since the first versions. The logs are kept, so a failure can still be examined.
 
-### Changed
-
-- Nettoyage des installateurs telecharges.
-- Correctif mise a jour automatique.
-- Update NaviXav contact email.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.14] - 2026-08-08
@@ -395,11 +328,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 ### Fixed
 
 - A procedure item already confirmed now stays confirmed for the rest of the flight: a phase no longer loses its ticks when the simulator state moves on, such as the beacon switched off, the flaps retracted or the parking brake released, and an item the simulator no longer reports reads Confirmed earlier instead of Confirmed · SimConnect.
-
-### Changed
-
-- Correctif procedure.
-- Mise a jour License et ajout GS pour taxi.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -415,10 +343,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 - Release preparation now distinguishes the NaviXav version from the PolyForm licence version and preserves the historical Apache release boundary.
 
-### Changed
-
-- Mise a jour License et ajout GS pour taxi.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.12] - 2026-08-08
@@ -427,11 +351,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 - Automatic updates now wait for the old NaviXav process to close completely, reinstall into the directory actually in use and keep an installation log, preventing the previous version from restarting and offering the same update again.
 - Release preparation now handles an empty Added or Fixed category without shifting the following PowerShell arguments or interrupting publication.
-
-### Changed
-
-- Correction bug.
-- Bug de versioning.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -449,10 +368,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Long flight routes can now be scrolled horizontally with the wheel, pointer drag, touch or keyboard, while subtle edge fades indicate hidden waypoints.
 - Settings now place the support option at the top and keep the lengthy aircraft procedure inventory collapsed by default.
 - Procedure source notes now follow the selected interface language instead of remaining in a single language.
-
-### Changed
-
-- Ajout module procedure et amelioration visuel interface.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -474,10 +389,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - The version history no longer sits permanently on top of the interface: it opens only when its icon in the settings is clicked, and it closes completely.
 - The settings window no longer has a horizontal scrollbar: an invisible field used to overflow the whole width of the box, whatever the window size.
 
-### Changed
-
-- Correction bug et améliorations diverses.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.9] - 2026-08-05
@@ -486,10 +397,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 - Application shutdown now uses FastAPI's supported lifespan lifecycle without deprecation warnings.
 - The bundled LCPH-EHAM demonstration no longer warns about its expected offline navigation-cache fallback.
-
-## Changed
-
-- Correction bug.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -516,11 +423,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Aircraft without a known flap profile now show the handle position and the measured flap angle instead of a percentage of travel, so any airframe stays readable. The last Boeing detent keeps its angle instead of turning into FULL.
 - The displayed flight level now comes from the standard atmosphere, as the altimeter reads it. An aircraft levelled at FL330 was announced at FL342 in warm air, and the cruise phase was lost for the same reason.
 - Phones and tablets can now change the display language from the toolbar. The settings stay reserved for the PC, but the language was unreachable once the welcome screen had been answered.
-
-## Changed
-
-- Amelioration interface et ajout timeline.
-- Amelioration interface/ajout Timeline.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -584,8 +486,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
   existing route-corridor safeguards.
 - Phones and tablets can select their display language directly from the mobile
   toolbar while PC-only settings remain unavailable remotely.
-- English is now the source language for the documentation; localized README
-  files are synchronized from it after user-facing changes.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -610,10 +510,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 - Removed the misleading “SimBrief planned runway X, but wind would favour Y” warning. In light, calm or variable wind, it incorrectly attributed a ranking driven by airport preference and ILS availability to the wind. The OFP runway remains selected, with moderate confidence when it differs from the planner ranking.
 
-### Changed
-
-- Added weather features and improved the mobile layout.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.5] - 2026-08-01
@@ -627,11 +523,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Routes crossing the antimeridian are drawn continuously instead of crossing the map in the wrong direction.
 - Flights returning to their departure airport keep their turning point; the planned distance is used instead of a direct route.
 - Procedure fixes incorrectly stored as reporting points are removed from the navigation database at startup.
-
-### Changed
-
-- Fixed route rendering issues.
-- Added a link to the official NaviXav website.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -654,10 +545,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - SimConnect parking paths are no longer treated as taxiway segments and cannot create artificial diagonals across an airport, such as between T41 and N1 at LFBO.
 - Rerouting after a deviation stays on the usable main network and no longer selects an isolated node or service road.
 
-### Changed
-
-- Added taxi guidance and improved translations.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.3] - 2026-07-31
@@ -673,10 +560,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - During taxi, NaviXav displays the next instruction, such as “Turn left onto Q” or “Hold short of runway 05”, together with the remaining distance.
 - Deviating from the route triggers a new calculation from the aircraft’s current position instead of sending it back to the starting point.
 
-### Changed
-
-- Added taxiway data and taxi tracking.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [1.4.2] - 2026-07-30
@@ -684,18 +567,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 ### Fixed
 
 - The basemap no longer shows tile-grid seams: opacity now applies to the complete layer and tiles no longer overlap.
-
-### Changed
-
-- Improved map rendering.
-
-The installer is verified against its SHA-256 checksum before any automatic update.
-
-## [1.4.1] - 2026-07-30
-
-### Changed
-
-- Improved map rendering.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -708,14 +579,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Planned flight time, elapsed time and estimated remaining time appear below the path.
 - Demo mode now replays a complete flight, from departure taxi to arrival parking through climb, cruise, descent and approach.
 - The map banner shows indicated airspeed, altitude, vertical speed, outside air temperature and flight phase.
-
-### Fixed
-
-- `RELEASE_HIGHLIGHTS.md` is now included in version commits.
-
-### Changed
-
-- Updated the feature set.
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
@@ -799,26 +662,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 The installer is verified against its SHA-256 checksum before any automatic update.
 
-## [0.7.0] - 2026-07-29
-
-### Added
-
-- Configuration and test updates.
-
-### Changed
-
-- Release maintenance.
-
-The installer is verified against its SHA-256 checksum before any automatic update.
-
-## [0.6.0] - 2026-07-29
-
-### Added
-
-- Configuration and test updates.
-
-The installer is verified against its SHA-256 checksum before any automatic update.
-
 ## [0.5.0] - 2026-07-26
 
 ### Added
@@ -849,38 +692,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 
 - Map customisation and distribution reliability improvements.
 
-### Fixed
-
-- Removed build side effects.
-
-### Changed
-
-- Expanded the Polish documentation.
-
-The installer is verified against its SHA-256 checksum before any automatic update.
-
-## [0.3.2] - 2026-07-26
-
-### Fixed
-
-- Corrected PowerShell accent handling.
-- Added a Windows release launcher.
-- Improved GitHub release detection reliability.
-
-### Changed
-
-- Expanded the Dutch documentation.
-- Expanded European translations.
-
-The installer is verified against its SHA-256 checksum before any automatic update.
-
-## [0.3.1] - 2026-07-26
-
-### Fixed
-
-- Improved GitHub publishing reliability.
-- Located GitHub CLI after installation through Winget.
-
 The installer is verified against its SHA-256 checksum before any automatic update.
 
 ## [0.3.0] - 2026-07-26
@@ -910,7 +721,6 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 ### Added
 
 - Automatic updates from GitHub Releases with confirmation and SHA-256 validation.
-- Semantic versioning and automated release-note generation.
 - A responsive Windows window and an interface in eight languages.
 - Latest SimBrief OFP, mapped route, official charts, MCDU card, QNH, minima and approach data.
 - MSFS tracking with progress, ground speed, indicated airspeed and local recording.
@@ -923,9 +733,3 @@ The installer is verified against its SHA-256 checksum before any automatic upda
 - Added status information while initially filling the MSFS cache.
 - Filtered overly dense ground detail.
 - Added WebView2 checks and a non-intrusive, application-private SimConnect connector.
-
-### Maintenance
-
-- Installer, portable archive and SHA-256 checksums.
-- Detailed documentation in French, English, German, Spanish, Italian, Portuguese, Dutch and Polish.
-- Git exclusions for local Claude, Codex and Graphify data, caches and build artifacts.

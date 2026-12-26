@@ -2,6 +2,8 @@
 .env
 data/user_settings.json
 data/user_settings.tmp
+data/user_settings.corrupt.json
+data/pmdg_licence.json
 data/logbook.json
 data/logbook.tmp
 data/logbook.corrupt.json

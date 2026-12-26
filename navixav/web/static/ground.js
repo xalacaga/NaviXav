@@ -30,6 +30,9 @@ const GROUND = (() => {
      plus le roulage. Mille pieds laissent la courte finale visible, qui
      commande la traversée de piste, et écartent le survol. */
   const TRAFFIC_CEILING_FT = 1000;
+  // Un peu plus que la cadence de lecture (2 s) : une réponse en retard ne fige
+  // pas les silhouettes en attendant la suivante.
+  const TRAFFIC_GLIDE_MS = 2300;
 
   const view = { scale: 0.35, centerX: 0, centerY: 0, follow: true };
   let chart = null;
@@ -46,7 +49,7 @@ const GROUND = (() => {
   function trafficPosition(entry, now = performance.now()) {
     const previous = trafficFrom.get(entry.object_id);
     if (!previous) return entry;
-    const factor = Math.min(1, Math.max(0, (now - trafficReceivedAt) / 2000));
+    const factor = Math.min(1, Math.max(0, (now - trafficReceivedAt) / TRAFFIC_GLIDE_MS));
     const heading = previous.heading_true_deg ?? entry.heading_true_deg ?? 0;
     const turn = ((entry.heading_true_deg ?? heading) - heading + 540) % 360 - 180;
     const longitude = (entry.longitude - previous.longitude + 540) % 360 - 180;
@@ -61,7 +64,7 @@ const GROUND = (() => {
     trafficFrame = null;
     if (!traffic.length || document.hidden || !canvas?.getClientRects().length) return;
     draw();
-    if (performance.now() - trafficReceivedAt < 2000) {
+    if (performance.now() - trafficReceivedAt < TRAFFIC_GLIDE_MS) {
       trafficFrame = requestAnimationFrame(animateTraffic);
     }
   }

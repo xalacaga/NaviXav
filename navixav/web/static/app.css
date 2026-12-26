@@ -2108,6 +2108,18 @@ body.remote-client .mobile-theme {
   padding-right: 6px;
 }
 .changelog-note { margin: 0; color: var(--text-dim); font-size: 0.82rem; }
+/* Contrat PMDG : texte de l'éditeur tel quel, à lire avant d'accepter. */
+.pmdg-licence-text {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.pmdg-licence-actions {
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px;
+  margin-top: 14px;
+}
 .changelog-release { padding: 13px 0; border-top: 1px solid var(--border); }
 .changelog-release:first-child { border-top: 0; padding-top: 2px; }
 .changelog-release-head {

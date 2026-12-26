@@ -10,6 +10,8 @@ PMDG) ; sans cela la zone n'existe pas et le connecteur se tait.
 Le SDK expose aussi un grand bloc de données de vol dont la disposition
 dépend de la version : NaviXav ne le lit pas, pour ne pas décoder au hasard.
 Rien n'est jamais écrit : la zone de commande PMDG n'est pas ouverte.
+Aucune zone n'est lue avant que l'utilisateur ait accepté le contrat PMDG
+(§ 1.t), que NaviXav affiche depuis l'installation de l'avion.
 """
 
 from __future__ import annotations
@@ -69,8 +71,10 @@ def parse_cdu_screen(payload: bytes) -> dict[str, Any] | None:
 class PmdgFmsReader:
     """Écrans CDU PMDG par ClientData, en lecture seule, tolérant à l'absence."""
 
-    def __init__(self, client_factory=None) -> None:
+    def __init__(self, client_factory=None, licence=None) -> None:
         self._client_factory = client_factory
+        self._licence = licence
+        self._blocked = False
         self._client = None
         self._lock = threading.Lock()
         self._last_read = 0.0
@@ -84,7 +88,9 @@ class PmdgFmsReader:
             if now - self._last_read >= MIN_INTERVAL_S:
                 self._refresh(now)
             if self._state is None:
-                return {"available": False, "source": "pmdg", "reason": "cdu_broadcast_unavailable"}
+                reason = ("pmdg_licence_not_accepted" if self._blocked
+                          else "cdu_broadcast_unavailable")
+                return {"available": False, "source": "pmdg", "reason": reason}
             return self._state
 
     def _open(self):
@@ -109,8 +115,21 @@ class PmdgFmsReader:
             self._close_client()
             return None
 
+    def _licence_accepted(self) -> bool:
+        if self._licence is None:
+            from navixav.live.pmdg_licence import shared_licence
+
+            self._licence = shared_licence()
+        return self._licence.allowed()
+
     def _refresh(self, now: float) -> None:
         self._last_read = now
+        self._blocked = not self._licence_accepted()
+        if self._blocked:
+            self._family = None
+            self._state = None
+            self._close_client()
+            return
         if self._family is None:
             if now < self._next_probe:
                 return

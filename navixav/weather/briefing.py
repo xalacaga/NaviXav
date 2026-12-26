@@ -21,6 +21,12 @@ from navixav.weather.taf import fetch_taf, summarise_taf
 # Valeurs de metar_source qui autorisent une interrogation d'aviationweather.gov.
 LIVE_SOURCES = frozenset({"awc", "live"})
 
+
+def is_live_source(metar_source: str) -> bool:
+    """« live » vient de l'interface, « awc » du fichier .env : même réglage."""
+    return metar_source.strip().lower() in LIVE_SOURCES
+
+
 # Un écart température/point de rosée sous ce seuil annonce brume ou brouillard.
 FOG_RISK_SPREAD_C = 3
 # En dessous, le givrage carburateur et la contamination piste deviennent un sujet.
@@ -39,6 +45,7 @@ def build_briefing(
     metar_fetcher: MetarFetcher = fetch_metar,
     taf_fetcher: TafFetcher = fetch_taf,
     force_live: bool = False,
+    live_airports: frozenset[str] = frozenset(),
     now: datetime | None = None,
 ) -> WeatherBriefing:
     """Construit le briefing météo du vol.
@@ -46,17 +53,21 @@ def build_briefing(
     `departure_metar` et `arrival_metar` sont les METAR déjà retenus par le
     moteur : les passer évite de réinterroger le service météo.
 
+    `live_airports` nomme les terrains dont le METAR fourni par le moteur vient
+    du service en direct, pour que le briefing en annonce la vraie source.
+
     `now` fixe l'instant de référence servant à dater les observations ; laissé
     à None, il vaut l'heure courante. Les tests le renseignent pour que l'âge
     d'un METAR figé ne dépende pas du jour où la suite est exécutée.
     """
     briefing = WeatherBriefing()
-    live = metar_source.strip().lower() in LIVE_SOURCES
+    live = is_live_source(metar_source)
 
     briefing.departure = _airport(
         ofp.origin_icao,
         role="departure",
         metar=departure_metar or ofp.origin_metar,
+        metar_is_live=ofp.origin_icao in live_airports,
         taf=ofp.origin_taf,
         live=live,
         force_live=force_live,
@@ -68,6 +79,7 @@ def build_briefing(
         ofp.destination_icao,
         role="arrival",
         metar=arrival_metar or ofp.destination_metar,
+        metar_is_live=ofp.destination_icao in live_airports,
         taf=ofp.destination_taf,
         live=live,
         force_live=force_live,
@@ -104,11 +116,12 @@ def _airport(
     metar_fetcher: MetarFetcher,
     taf_fetcher: TafFetcher,
     now: datetime | None = None,
+    metar_is_live: bool = False,
 ) -> AirportWeather | None:
     if not icao:
         return None
 
-    source = "simbrief" if metar else ""
+    source = ("awc" if metar_is_live else "simbrief") if metar else ""
     # Le dégagement n'est pas passé par le moteur : il peut manquer de METAR.
     # On ne va le chercher que si la source météo réglée l'autorise.
     if live and (force_live or not metar):

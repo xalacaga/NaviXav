@@ -1,4 +1,5 @@
 from dataclasses import replace
+import math
 import threading
 
 import pytest
@@ -346,7 +347,14 @@ def test_a_new_taxi_observation_is_joined_without_teleporting():
     joined = injector.updated[-1][0]
 
     assert 2.0 < joined.longitude < 2.01
-    assert 90.0 < joined.heading_deg < 110.0
+    # La courbe peut s'écarter un peu avant de se présenter au cap publié.
+    assert abs(joined.heading_deg - 90.0) < 5.0
+    for _ in range(90):
+        clock.advance(1.0)
+        manager.sync_once()
+    arrived = injector.updated[-1][0]
+    assert arrived.longitude == pytest.approx(2.01)
+    assert arrived.heading_deg == pytest.approx(110.0, abs=0.5)
 
 
 def test_small_adsb_position_noise_does_not_move_a_parked_aircraft():
@@ -629,3 +637,49 @@ def test_measured_turn_is_continued_then_damped():
     assert late.latitude < straight.latitude
     assert distance_nm((48.0, 2.0), (late.latitude, late.longitude)) < 20.0
     assert distance_nm((48.0, 2.0), (late.latitude, late.longitude)) > 17.0
+
+
+@pytest.mark.parametrize("interval", [15, 60])
+def test_taxiing_aircraft_rolls_steadily_between_slow_reports(interval):
+    """Une source lente ne doit produire ni arrêt ni bond entre deux relevés."""
+    clock = _Clock()
+    step = 15 * interval / 3600 / 60 / math.cos(math.radians(48.01))
+    taxi = _aircraft("ROLL", 48.01, speed=15, on_ground=True)
+    provider, injector = _Provider([taxi]), _Injector()
+    manager = TrafficManager(provider, _Models(), injector, lambda: (48.0, 2.0), clock=clock)
+    manager.sync_once()
+    speeds = []
+    for report in range(5):
+        for frame in range(interval * 30):
+            clock.advance(1 / 30)
+            if frame % 8 == 0:
+                manager.sync_once()
+            before = manager._render_tracks.get("ROLL")
+            before = before.rendered if before else None
+            manager.render_once()
+            after = manager._render_tracks["ROLL"].rendered
+            if report >= 2 and before is not None:
+                speeds.append(distance_nm((before.latitude, before.longitude),
+                                          (after.latitude, after.longitude)) * 30 * 3600)
+        provider.aircraft = [replace(taxi, longitude=2.0 + (report + 1) * step)]
+    # La toute dernière image d'un intervalle peut attendre le relevé suivant.
+    assert max(speeds) < 25
+    assert sum(speed < 5 for speed in speeds) <= len(speeds) * 0.03
+    manager.close()
+
+
+def test_pushback_glide_moves_backwards_without_turning_around():
+    clock = _Clock()
+    stand = _aircraft("PUSH", 48.01, speed=0, on_ground=True)
+    provider, injector = _Provider([stand]), _Injector()
+    manager = TrafficManager(provider, _Models(), injector, lambda: (48.0, 2.0), clock=clock)
+    manager.sync_once()
+    clock.advance(30)
+    provider.aircraft = [replace(stand, longitude=1.999, ground_speed_kt=4)]
+    manager.sync_once()
+    for _ in range(40):
+        clock.advance(1)
+        manager.sync_once()
+        assert manager._tracks["PUSH"].rendered.heading_deg == pytest.approx(90)
+        assert manager._tracks["PUSH"].rendered.ground_speed_kt == 0
+    assert manager._tracks["PUSH"].rendered.longitude == pytest.approx(1.999)

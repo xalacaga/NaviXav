@@ -872,6 +872,12 @@ class SimConnectSource:
         altimeter_hpa = modern.get("KOHLSMAN SETTING MB EX1:1", values["KOHLSMAN SETTING MB"])
         altimeter_std = (bool(modern["KOHLSMAN SETTING STD:1"])
                          if "KOHLSMAN SETTING STD:1" in modern else None)
+        if (altimeter_std is False and altimeter_hpa is not None
+                and abs(altimeter_hpa - 1013.25) <= 0.5):
+            # Many add-ons (PMDG 737 among them) display STD at 1013 hPa
+            # but never drive KOHLSMAN SETTING STD. A "false" next to a
+            # standard pressure says nothing: let the pressure decide.
+            altimeter_std = None
         if self._is_fenix_family():
             # Read the captain's EFIS mode, not the generic SimVar mirror.
             # Keeping an old QNH value while STD is selected is legitimate.

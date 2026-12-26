@@ -103,3 +103,39 @@ test('a new report blends the heading instead of snapping the silhouette',()=>{
   tick(15_000);
   assert.ok(Math.abs(list()[0].displayHeading-120)<1);
 });
+
+for (const onGround of [true,null]) test(`taxiing rolls steadily between slow reports (on_ground ${onGround})`,()=>{
+  const {map,list,tick}=setup();
+  const metre=1/111120,speed=15*1852/3600;
+  const taxi=(seconds)=>report(seconds*speed*metre,{on_ground:onGround,ground_speed_kt:15});
+  map.setTraffic([taxi(0)]);
+  let slow=0,fastest=0,steps=0;
+  // The source publishes every 30 s, the map polls every 15 s.
+  for(let half=1;half<=240;half+=1){
+    const before=list()[0].displayLongitude;
+    tick(500);
+    if(half%30===0)map.setTraffic([taxi(Math.floor(half/60)*30)]);
+    const moved=(list()[0].displayLongitude-before)/metre/0.5;
+    if(half>120){steps+=1;fastest=Math.max(fastest,moved);if(moved<speed/3)slow+=1;}
+  }
+  assert.ok(fastest<speed*1.6,`fastest ${fastest}`);
+  assert.ok(slow<=steps*0.03,`${slow}/${steps} slow steps`);
+});
+
+test('a pushback moves backwards without turning the silhouette around',()=>{
+  const {map,list,tick}=setup();
+  map.setTraffic([report(0,{on_ground:true,ground_speed_kt:0})]);
+  tick(15_000);
+  map.setTraffic([report(-0.0007,{on_ground:true,ground_speed_kt:4})]);
+  for(let i=0;i<40;i+=1){tick(500);assert.ok(Math.abs(list()[0].displayHeading-90)<1e-6);}
+  assert.ok(Math.abs(list()[0].displayLongitude+0.0007)<1e-9);
+});
+
+test('returning to a hidden map does not stretch the roll over the absence',()=>{
+  const {map,list,tick}=setup();
+  map.setTraffic([report(0,{on_ground:true,ground_speed_kt:10})]);
+  tick(280_000);
+  map.setTraffic([report(0.001,{on_ground:true,ground_speed_kt:10})]);
+  tick(10_000);
+  assert.ok(Math.abs(list()[0].displayLongitude-0.001)<1e-9);
+});

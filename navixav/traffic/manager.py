@@ -33,12 +33,29 @@ GROUND_POSITION_DEADBAND_NM = 0.015
 GROUND_SMOOTHING_S = 2.5
 GROUND_PREDICTION_FULL_S = 2.0
 GROUND_PREDICTION_STOP_S = 5.0
+# Entre deux relevés, un appareil au sol rejoint le dernier publié en roulant
+# pendant tout l'intervalle de la source, au lieu de le rattraper d'un bond.
+GROUND_GLIDE_MIN_MOVE_NM = 10.0 / 1852
+GROUND_GLIDE_MIN_S = 5.0
+GROUND_GLIDE_MAX_KT = 50.0
+# Au-delà d'un repoussage, l'appareil avance forcément dans l'axe du trajet.
+GROUND_GLIDE_FORWARD_NM = 150.0 / 1852
 AIRBORNE_SMOOTHING_S = 4.0
 # Un virage mesuré entre deux relevés espacés ne dit pas s'il dure encore : il
 # est prolongé en s'amortissant, jamais en boucle. À 3 °/s, 45° de plus au plus.
 TURN_DECAY_S = 15.0
 TURN_PHASE_S = 5 * TURN_DECAY_S
 TURN_STEP_S = 2.5
+
+
+@dataclass(frozen=True)
+class _Glide:
+    """Roulage continu entre la position affichée et le dernier relevé."""
+
+    start: TrafficAircraft
+    end: TrafficAircraft
+    started_at: float
+    duration_s: float
 
 
 @dataclass
@@ -49,6 +66,8 @@ class _Track:
     rendered: TrafficAircraft
     rendered_at: float
     parked: TrafficAircraft | None = None
+    reported_at: float | None = None
+    glide: _Glide | None = None
 
 
 def _stationary(aircraft: TrafficAircraft) -> bool:
@@ -192,6 +211,70 @@ def _blend_motion(
     )
 
 
+def _ground_glide(
+    start: TrafficAircraft, end: TrafficAircraft, started_at: float, interval_s: float
+) -> _Glide:
+    """Étale le trajet sur l'intervalle de la source, à une vitesse plausible."""
+    distance = _distance_nm(
+        (start.latitude, start.longitude), (end.latitude, end.longitude)
+    )
+    fastest = max(
+        GROUND_GLIDE_MAX_KT, start.ground_speed_kt or 0.0, end.ground_speed_kt or 0.0
+    )
+    duration = max(GROUND_GLIDE_MIN_S, interval_s, distance / fastest * 3600.0)
+    return _Glide(start, end, started_at, duration)
+
+
+def _glide_motion(
+    glide: _Glide, current: TrafficAircraft, now: float, factor: float
+) -> TrafficAircraft:
+    """Position sur une courbe tangente aux caps publiés à ses deux bouts."""
+    start, end = glide.start, glide.end
+    t = min(1.0, max(0.0, now - glide.started_at) / glide.duration_s)
+    if t >= 1.0:
+        return replace(end, ground_speed_kt=0.0, vertical_speed_fpm=0.0,
+                       heading_deg=_blend_heading(current.heading_deg, end.heading_deg, factor))
+    # Repère plan local en milles : est, nord.
+    scale = 60.0 * math.cos(math.radians(start.latitude))
+    east = ((end.longitude - start.longitude + 180.0) % 360.0 - 180.0) * scale
+    north = (end.latitude - start.latitude) * 60.0
+    chord = math.hypot(east, north)
+
+    def tangent(heading: float | None) -> tuple[float, float]:
+        # Un cap opposé au trajet (repoussage) ne peut pas le guider.
+        if heading is None:
+            return east, north
+        x, y = math.sin(math.radians(heading)), math.cos(math.radians(heading))
+        length = max(0.0, x * east + y * north)
+        return x * length, y * length
+
+    (ax, ay), (bx, by) = tangent(start.heading_deg), tangent(end.heading_deg)
+    h1, h2, h3 = t**3 - 2 * t**2 + t, 3 * t**2 - 2 * t**3, t**3 - t**2
+    d1, d2, d3 = 3 * t**2 - 4 * t + 1, 6 * t - 6 * t**2, 3 * t**2 - 2 * t
+    x, y = h1 * ax + h2 * east + h3 * bx, h1 * ay + h2 * north + h3 * by
+    dx, dy = d1 * ax + d2 * east + d3 * bx, d1 * ay + d2 * north + d3 * by
+    speed = math.hypot(dx, dy) / glide.duration_s * 3600.0
+    if chord > GROUND_GLIDE_FORWARD_NM and speed > GROUND_STATIONARY_MAX_KT:
+        wanted = math.degrees(math.atan2(dx, dy)) % 360.0
+    else:
+        wanted = _blend_heading(start.heading_deg, end.heading_deg, t)
+    heading = _blend_heading(current.heading_deg, wanted, factor)
+    if heading is not None and (
+        dx * math.sin(math.radians(heading)) + dy * math.cos(math.radians(heading)) < 0.0
+    ):
+        # En marche arrière, une vitesse propre tirerait l'appareil vers l'avant.
+        speed = 0.0
+    return replace(
+        end,
+        latitude=start.latitude + y / 60.0,
+        longitude=(start.longitude + x / scale + 540.0) % 360.0 - 180.0,
+        altitude_ft=_blend_value(start.altitude_ft, end.altitude_ft, t),
+        ground_speed_kt=speed,
+        heading_deg=heading,
+        vertical_speed_fpm=0.0,
+    )
+
+
 class TrafficManager:
     """Effectue un cycle déterministe ; l'appelant choisit sa cadence."""
 
@@ -315,7 +398,8 @@ class TrafficManager:
         if track is None:
             rendered = _extrapolate(aircraft, now - source_time, self.max_extrapolation_s)
             track = _Track(aircraft, source_time, now, rendered, now,
-                           rendered if _stationary(aircraft) else None)
+                           rendered if _stationary(aircraft) else None,
+                           reported_at=now)
             tracks[aircraft.uid] = track
             return rendered
 
@@ -344,12 +428,33 @@ class TrafficManager:
             if not keep_parking:
                 track.parked = (_extrapolate(aircraft, 0.0)
                                 if _stationary(aircraft) else None)
+            if aircraft.on_ground is not True or track.rendered.on_ground is not True:
+                track.glide = None
+            elif not keep_parking and _distance_nm(
+                (track.aircraft.latitude, track.aircraft.longitude),
+                (aircraft.latitude, aircraft.longitude),
+            ) >= GROUND_GLIDE_MIN_MOVE_NM:
+                interval = now - (track.reported_at if track.reported_at is not None else now)
+                track.glide = _ground_glide(
+                    track.rendered, aircraft, track.rendered_at, min(interval, limit)
+                )
+            track.reported_at = now
             if timestamp is None or fresh_timestamp:
                 track.observed_at = source_time
             track.aircraft = aircraft
 
         if seen:
             track.last_seen_at = now
+        if track.glide is not None:
+            glide = track.glide
+            factor = 1.0 - math.exp(-elapsed / GROUND_SMOOTHING_S)
+            rendered = _glide_motion(glide, track.rendered, now, factor)
+            if now - glide.started_at >= glide.duration_s and track.parked is not None:
+                # Arrivé au poste : le cap finit de s'aligner par le lissage usuel.
+                track.glide = None
+            track.rendered = rendered
+            track.rendered_at = now
+            return rendered
         target = track.parked or _extrapolate(track.aircraft, now - track.observed_at, limit)
         smoothing = (
             GROUND_SMOOTHING_S

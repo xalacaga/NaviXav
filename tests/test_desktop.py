@@ -14,6 +14,8 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+from navixav.web.remote_access import remote_allowed
+
 from navixav import desktop
 from navixav.config import Settings
 from navixav.logging_setup import (
@@ -313,6 +315,32 @@ def test_turnaround_seats_follow_the_live_gsx_passenger_counter():
     assert "order.slice(order.length - scaled)" not in javascript
     assert '.ta-seat[data-state="reserved"] { fill: #94a3b8; }' in css
     assert '.ta-seat[data-state="occupied"] {' in css
+
+
+def test_turnaround_layout_follows_the_loaded_aircraft_before_the_simbrief_type():
+    static = Path(desktop.__file__).parent / "web" / "static"
+    javascript = (static / "turnaround.js").read_text(encoding="utf-8")
+    layout = javascript[javascript.index("function layoutFor(") :]
+    layout = layout[: layout.index("/* ---")]
+
+    # Un OFP A320 ne doit pas imposer son gabarit au Boeing chargé dans MSFS.
+    assert "const family = loaded || planned;" in layout
+    assert "const art = family === planned ? code : null;" in layout
+    assert "buildRamp(layout, layout.generic ? context.ofp?.type : layout.code)" in javascript
+
+
+def test_mcdu_card_follows_the_loaded_aircraft_before_the_simbrief_type():
+    static = Path(desktop.__file__).parent / "web" / "static"
+    javascript = (static / "app.js").read_text(encoding="utf-8")
+
+    # Un OFP A320 ne doit pas présenter un MCDU Fenix quand un Boeing est chargé.
+    assert "function loadedAircraftMaker(title)" in javascript
+    assert 'if (loaded ? loaded === "airbus" : plannedAirbus) {' in javascript
+    assert 'if (loaded ? loaded === "boeing" : plannedBoeing) {' in javascript
+    assert 'el("h2", null, loadedTitle || plannedTitle || t("mcdu_unknown_aircraft"))' in javascript
+    change = javascript[javascript.index("function applyAircraftState(") :]
+    change = change[: change.index("updateHud(aircraft);")]
+    assert "renderMcdu(currentPlan);" in change
 
 
 def test_turnaround_deboarding_shows_the_ramp_equipment_at_the_arrival_stand():
@@ -762,7 +790,7 @@ def test_support_button_opens_buy_me_a_coffee_only_after_an_explicit_click():
     assert '"X-NaviXav-External": "support"' in javascript
     assert "https://buymeacoffee.com/xalacaga" in desktop_source
     assert 'request.headers.get("X-NaviXav-External") != "support"' in server_source
-    assert '"/api/support/open",' in server_source
+    assert not remote_allowed("POST", "/api/support/open", {})
 
 
 def test_settings_are_compact_and_fsltl_can_be_configured_or_downloaded():
@@ -785,7 +813,7 @@ def test_settings_are_compact_and_fsltl_can_be_configured_or_downloaded():
     assert '"X-NaviXav-External": "fsltl"' in javascript
     assert 'poll.json("/api/traffic")' in javascript
     assert 'source === "opensky"' in javascript
-    assert '"/api/fsltl/download",' in server_source
+    assert not remote_allowed("POST", "/api/fsltl/download", {})
     assert "https://flybywiresim.com/downloads/" in desktop_source
     assert translations.count("settings_fsltl_path:") >= 8
     assert translations.count("fsltl_download:") >= 8
@@ -821,7 +849,7 @@ def test_settings_expose_the_aig_model_set_alongside_fsltl():
     assert 'id="settings-aig-download"' in html
     assert 'fetch("/api/aig/download"' in javascript
     assert '"X-NaviXav-External": "aig"' in javascript
-    assert '"/api/aig/download",' in server_source
+    assert not remote_allowed("POST", "/api/aig/download", {})
     assert "https://www.alpha-india.net/" in desktop_source
     for key in (
         "settings_aig_path:", "aig_download:", "aig_download_help:",
@@ -1177,8 +1205,9 @@ def test_mobile_lan_interface_is_protected_and_responsive():
     # qui modifient ou arrêtent l'application restent réservées au PC hôte.
     assert "navixav_lan" not in server
     assert "compare_digest" not in server
-    assert '"/api/settings",' in server
-    assert '"/api/shutdown",' in server
+    assert not remote_allowed("GET", "/api/settings", {})
+    assert not remote_allowed("PUT", "/api/settings", {})
+    assert not remote_allowed("POST", "/api/shutdown", {})
     assert '"0.0.0.0" if settings.lan_enabled' in (
         project / "navixav" / "desktop.py"
     ).read_text(encoding="utf-8")
@@ -1882,7 +1911,7 @@ def test_mcdu_card_adapts_terminology_to_aircraft_type():
     static = Path(desktop.__file__).parent / "web" / "static"
     javascript = (static / "app.js").read_text(encoding="utf-8")
 
-    assert "function aircraftFmsProfile(plan)" in javascript
+    assert "function aircraftFmsProfile(plan, loadedTitle = latestAircraft?.title)" in javascript
     assert 'label: "MCDU"' in javascript
     assert 'label: "CDU"' in javascript
     assert 'label: "FMS"' in javascript
@@ -2365,10 +2394,8 @@ def test_mobile_reads_the_pc_current_flight_without_rebuilding_it():
 
     assert '@app.get("/api/plan/current")' in app_source
     assert '@app.get("/api/weather/current")' in app_source
-    assert (
-        'request.url.path == "/api/plan" and request.method == "POST"'
-        in app_source
-    )
+    assert not remote_allowed("POST", "/api/plan", {})
+    assert remote_allowed("GET", "/api/plan/current", {})
     assert 'fetch("/api/plan/current")' in javascript
     assert 'fetch("/api/weather/current",' in javascript
     assert "if (status.remote_client)" in javascript
@@ -2581,7 +2608,7 @@ def test_constraints_charts_and_mcdu_panels_follow_the_selected_language():
     constraints = javascript[javascript.index("function constraintTable("):]
     constraints = constraints[: constraints.index("/* -------------------------------------------------------------- dispatch */")]
     charts = javascript[javascript.index("function siaApproachCard(plan)"):]
-    charts = charts[: charts.index("function aircraftFmsProfile(plan)")]
+    charts = charts[: charts.index("function loadedAircraftMaker(title)")]
     mcdu = javascript[javascript.index("function renderMcdu(plan)"):]
     mcdu = mcdu[: mcdu.index("/* ------------------------------------------------------------------ carte */")]
 

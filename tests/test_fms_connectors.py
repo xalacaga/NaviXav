@@ -224,12 +224,20 @@ class _FakeSimConnect:
         self.closed = True
 
 
+class _Licence:
+    def __init__(self, accepted=True):
+        self.accepted = accepted
+
+    def allowed(self):
+        return self.accepted
+
+
 def test_the_pmdg_reader_finds_the_family_and_serves_both_cdus():
     rows = [""] * 14
     rows[0] = "  LEGS"
     payload = _cdu_payload(rows)
     fake = _FakeSimConnect({"PMDG_777X_CDU_0": payload, "PMDG_777X_CDU_1": payload})
-    reader = PmdgFmsReader(client_factory=lambda: fake)
+    reader = PmdgFmsReader(client_factory=lambda: fake, licence=_Licence())
 
     state = reader.read()
 
@@ -241,9 +249,22 @@ def test_the_pmdg_reader_finds_the_family_and_serves_both_cdus():
 
 
 def test_the_pmdg_reader_is_silent_without_broadcast():
-    reader = PmdgFmsReader(client_factory=lambda: _FakeSimConnect({}))
+    reader = PmdgFmsReader(client_factory=lambda: _FakeSimConnect({}), licence=_Licence())
 
     assert reader.read()["available"] is False
+
+
+def test_the_pmdg_reader_reads_nothing_before_the_licence_is_accepted():
+    # PMDG EULA 1.t: no SDK area is read until the user accepts the agreement.
+    payload = _cdu_payload(["  LEGS"] + [""] * 13)
+    reader = PmdgFmsReader(client_factory=lambda: _FakeSimConnect({"PMDG_NG3_CDU_0": payload}),
+                           licence=_Licence(accepted=False))
+
+    state = reader.read()
+
+    assert state == {"available": False, "source": "pmdg",
+                     "reason": "pmdg_licence_not_accepted"}
+    assert reader._client is None
 
 
 # ----------------------------------------------------------------------- Hub

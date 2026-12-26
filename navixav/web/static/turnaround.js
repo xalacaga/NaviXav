@@ -99,12 +99,12 @@ const TURNAROUND = (() => {
     { match: /A320|A20N/, label: "A320", length: 37.6, span: 35.8, rows: 30, abreast: 6, widebody: false, diameter: 3.95, art: ["A320", "A20N"] },
     { match: /A321|A21N/, label: "A321", length: 44.5, span: 35.8, rows: 37, abreast: 6, widebody: false, diameter: 3.95, art: ["A321", "A21N"] },
     { match: /BCS1|BCS3|A220/, label: "A220", length: 38.7, span: 35.1, rows: 26, abreast: 5, widebody: false, diameter: 3.7, art: ["E290", "E190"] },
-    { match: /B736|B737|B37M/, label: "B737", length: 33.6, span: 35.8, rows: 24, abreast: 6, widebody: false, diameter: 3.76, art: ["B737", "B738"] },
+    { match: /B736|B737|B37M|737-[67]00|737 MAX 7/, label: "B737", length: 33.6, span: 35.8, rows: 24, abreast: 6, widebody: false, diameter: 3.76, art: ["B737", "B738"] },
     { match: /B738|B38M|737-800|737 MAX 8/, label: "B738", length: 39.5, span: 35.9, rows: 31, abreast: 6, widebody: false, diameter: 3.76, art: ["B738", "B38M"] },
-    { match: /B739|B39M|737-900/, label: "B739", length: 42.1, span: 35.9, rows: 33, abreast: 6, widebody: false, diameter: 3.76, art: ["B738", "B38M"] },
+    { match: /B739|B39M|737-900|737 MAX 9/, label: "B739", length: 42.1, span: 35.9, rows: 33, abreast: 6, widebody: false, diameter: 3.76, art: ["B738", "B38M"] },
     { match: /B752|B753|757/, label: "B757", length: 47.3, span: 38.1, rows: 36, abreast: 6, widebody: false, diameter: 3.76, art: ["B752"] },
     { match: /E170|E175|E75L|E190|E195|E290|E295/, label: "E-Jet", length: 36.2, span: 28.7, rows: 25, abreast: 4, widebody: false, diameter: 3.0, art: ["E190", "E290"] },
-    { match: /CRJ7|CRJ9|CRJX/, label: "CRJ", length: 32.5, span: 23.2, rows: 20, abreast: 4, widebody: false, diameter: 2.7, art: ["F100", "F70"] },
+    { match: /CRJ7|CRJ9|CRJX|CRJ-?[79]00|CRJ-?1000/, label: "CRJ", length: 32.5, span: 23.2, rows: 20, abreast: 4, widebody: false, diameter: 2.7, art: ["F100", "F70"] },
     { match: /AT72|AT76|AT75|ATR/, label: "ATR 72", length: 27.2, span: 27.1, rows: 18, abreast: 4, widebody: false, diameter: 2.8, art: ["AT75"] },
     { match: /DH8D|Q400/, label: "Q400", length: 32.8, span: 28.4, rows: 19, abreast: 4, widebody: false, diameter: 2.7, art: ["DH8D"] },
     { match: /A332|A333|A338|A339|A330/, label: "A330", length: 63.7, span: 60.3, rows: 36, abreast: 8, widebody: true, diameter: 5.64, art: ["A333", "A332", "A339", "A338"] },
@@ -119,14 +119,20 @@ const TURNAROUND = (() => {
   const AISLES = { 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [2, 3, 2], 8: [2, 4, 2], 9: [3, 3, 3], 10: [3, 4, 3] };
 
   function layoutFor(icao, title, plannedPax, realSeats = 0) {
-    // Le type OACI fait foi ; le titre du simulateur ne départage qu'à défaut.
+    // L'avion chargé dans le simulateur fait foi : un OFP SimBrief préparé
+    // pour un A320 ne doit pas imposer son gabarit à un Boeing. Le type OACI
+    // du plan ne sert que si le titre MSFS n'identifie aucune famille.
     const code = String(icao || "").toUpperCase();
-    const family = (code && FAMILIES.find((entry) => entry.match.test(code)))
-      || FAMILIES.find((entry) => entry.match.test(String(title || "").toUpperCase()));
+    const loaded = FAMILIES.find((entry) => entry.match.test(String(title || "").toUpperCase()));
+    const planned = code ? FAMILIES.find((entry) => entry.match.test(code)) : null;
+    const family = loaded || planned;
     if (family) {
       // Quand l'avion publie ses sièges, la cabine en a exactement ce nombre.
       const rows = realSeats ? Math.ceil(realSeats / family.abreast) : family.rows;
-      return { ...family, rows, generic: false };
+      // Le code exact du plan ne choisit la silhouette que s'il décrit bien
+      // l'avion chargé.
+      const art = family === planned ? code : null;
+      return { ...family, rows, code: art, generic: false };
     }
     const pax = Math.max(40, finite(plannedPax) || 150);
     const abreast = pax > 300 ? 9 : pax > 120 ? 6 : 4;
@@ -901,7 +907,7 @@ const TURNAROUND = (() => {
     rampHead.append(html("h3", null, tr("ta_ramp")));
     rampHead.append(html("span", "ta-chip", layout.generic ? `${layout.label} · ${tr("ta_generic_layout")}` : layout.label));
     rampCard.append(rampHead);
-    rampCard.append(buildRamp(layout, context.ofp?.type || context.aircraft?.title));
+    rampCard.append(buildRamp(layout, layout.generic ? context.ofp?.type : layout.code));
     const legend = html("div", "ta-ramp-figures");
     const figure = (label, id) => {
       const node = html("div", "ta-figure");

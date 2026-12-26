@@ -96,6 +96,24 @@ const MAP = (() => {
   const TRAFFIC_TURN_DECAY_S = 15;
   const TRAFFIC_TURN_PHASE_S = 5 * TRAFFIC_TURN_DECAY_S;
   const TRAFFIC_TURN_STEP_S = 2.5;
+  // Au sol, l'appareil rejoint le dernier relevé en roulant pendant tout
+  // l'intervalle de la source : le même modèle que l'injection dans MSFS.
+  const TRAFFIC_GLIDE_MIN_MOVE_M = 10;
+  const TRAFFIC_GLIDE_MIN_S = 5;
+  const TRAFFIC_GLIDE_MAX_KT = 50;
+  const TRAFFIC_GLIDE_FORWARD_M = 150;
+  const TRAFFIC_HEADING_S = 2.5;
+  // Sans interrogation pendant ce délai, la carte était masquée : l'attente
+  // ne dit rien de la cadence de la source.
+  const TRAFFIC_POLL_GAP_S = 60;
+  // De près, deux images par seconde se voient ; de loin, elles suffisent.
+  const TRAFFIC_CLOSE_ANIMATION_MS = 100;
+  const TRAFFIC_CLOSE_SCALE = 0.25;
+  const METRES_PER_DEGREE = 111120;
+  let trafficAnimatedAt = 0;
+  let trafficPolledAt = null;
+  let trafficFeedAt = null;
+  let trafficIntervals = [];
   let trafficTimer = null;
   let fitPending = false;
   // Les fonds CARTO Positron et Dark Matter ont été retirés : leur service
@@ -135,6 +153,72 @@ const MAP = (() => {
 
   function wrapHeading(value) {
     return ((value % 360) + 360) % 360;
+  }
+
+  /** VATSIM ne publie pas l'état sol : une vitesse faible le prouve assez. */
+  function trafficGrounded(entry) {
+    if (typeof entry.on_ground === "boolean") return entry.on_ground;
+    return Number.isFinite(entry.ground_speed_kt)
+      && entry.ground_speed_kt <= TRAFFIC_GLIDE_MAX_KT;
+  }
+
+  /** Écart en mètres (est, nord) dans le plan local du point de départ. */
+  function localOffset(from, to) {
+    const scale = METRES_PER_DEGREE * Math.cos((from.latitude * Math.PI) / 180);
+    return {
+      scale,
+      east: wrapLongitude(to.longitude - from.longitude) * scale,
+      north: (to.latitude - from.latitude) * METRES_PER_DEGREE,
+    };
+  }
+
+  function trafficGlide(start, entry, now, intervalS) {
+    const end = {
+      latitude: entry.latitude, longitude: entry.longitude,
+      heading: Number.isFinite(entry.heading_deg) ? entry.heading_deg : start.heading,
+    };
+    const { east, north } = localOffset(start, end);
+    const fastest = Math.max(TRAFFIC_GLIDE_MAX_KT, Number(entry.ground_speed_kt) || 0);
+    const duration = Math.max(
+      TRAFFIC_GLIDE_MIN_S, intervalS, Math.hypot(east, north) / (fastest * 1852 / 3600)
+    );
+    return { start, end, startedAt: now, duration };
+  }
+
+  /** Position sur une courbe tangente aux caps publiés à ses deux bouts. */
+  function glideTraffic(glide, now) {
+    const { start, end, duration } = glide;
+    const t = Math.min(1, Math.max(0, now - glide.startedAt) / 1000 / duration);
+    if (t >= 1) return { ...end };
+    const { scale, east, north } = localOffset(start, end);
+    const tangent = (heading) => {
+      // Un cap opposé au trajet (repoussage) ne peut pas le guider.
+      const x = Math.sin((heading * Math.PI) / 180);
+      const y = Math.cos((heading * Math.PI) / 180);
+      const length = Math.max(0, x * east + y * north);
+      return [x * length, y * length];
+    };
+    const [ax, ay] = tangent(start.heading);
+    const [bx, by] = tangent(end.heading);
+    const curve = (a, chord, b) => (
+      (t ** 3 - 2 * t ** 2 + t) * a + (3 * t ** 2 - 2 * t ** 3) * chord
+      + (t ** 3 - t ** 2) * b
+    );
+    const slope = (a, chord, b) => (
+      (3 * t ** 2 - 4 * t + 1) * a + (6 * t - 6 * t ** 2) * chord
+      + (3 * t ** 2 - 2 * t) * b
+    );
+    const dx = slope(ax, east, bx);
+    const dy = slope(ay, north, by);
+    const rolling = Math.hypot(dx, dy) / duration > TRAFFIC_STATIONARY_KT * 1852 / 3600;
+    const turn = ((end.heading - start.heading + 540) % 360) - 180;
+    return {
+      latitude: start.latitude + curve(ay, north, by) / METRES_PER_DEGREE,
+      longitude: wrapLongitude(start.longitude + curve(ax, east, bx) / scale),
+      heading: Math.hypot(east, north) > TRAFFIC_GLIDE_FORWARD_M && rolling
+        ? wrapHeading((Math.atan2(dx, dy) * 180) / Math.PI)
+        : wrapHeading(start.heading + turn * t),
+    };
   }
 
   /** Point atteint sur un grand cercle, en degrés. */
@@ -178,7 +262,7 @@ const MAP = (() => {
     const speed = Number(entry.ground_speed_kt);
     const heading = Number(entry.heading_deg);
     let elapsed = Math.max(0, (now - entry.observedAt) / 1000);
-    if (entry.on_ground === true) {
+    if (trafficGrounded(entry)) {
       elapsed = speed > TRAFFIC_STATIONARY_KT
         ? Math.min(elapsed, TRAFFIC_GROUND_EXTRAPOLATION_S) : 0;
     } else {
@@ -192,7 +276,7 @@ const MAP = (() => {
     let course = heading;
     let straight = elapsed;
     const rate = Number(entry.turn_rate_dps);
-    if (entry.on_ground !== true && Number.isFinite(rate) && rate !== 0) {
+    if (!trafficGrounded(entry) && Number.isFinite(rate) && rate !== 0) {
       const turning = Math.min(elapsed, TRAFFIC_TURN_PHASE_S);
       for (let done = 0; done < turning;) {
         const step = Math.min(TRAFFIC_TURN_STEP_S, turning - done);
@@ -213,6 +297,20 @@ const MAP = (() => {
 
   /** Place l'appareil à l'instant donné : estime plus reste du fondu. */
   function placeTraffic(entry, now) {
+    if (entry.glide) {
+      const target = glideTraffic(entry.glide, now);
+      const elapsed = Math.max(0, now - (entry.placedAt ?? now)) / 1000;
+      const from = entry.displayHeading ?? target.heading;
+      const turn = ((target.heading - from + 540) % 360) - 180;
+      entry.displayLatitude = target.latitude;
+      entry.displayLongitude = target.longitude;
+      entry.displayHeading = wrapHeading(
+        from + turn * (1 - Math.exp(-elapsed / TRAFFIC_HEADING_S))
+      );
+      entry.placedAt = now;
+      Object.assign(entry, project(entry.displayLatitude, entry.displayLongitude));
+      return entry;
+    }
     const predicted = predictTraffic(entry, now);
     const fade = Math.exp(-Math.max(0, now - entry.receivedAt) / 1000 / TRAFFIC_BLEND_S);
     entry.displayLatitude = predicted.latitude + entry.offsetLatitude * fade;
@@ -231,13 +329,20 @@ const MAP = (() => {
     }
     if (document.hidden || !canvas?.getClientRects().length) return;
     const now = performance.now();
+    const close = view.scale >= TRAFFIC_CLOSE_SCALE && traffic.some((entry) => (
+      entry.glide && now - entry.glide.startedAt < entry.glide.duration * 1000
+    ));
+    // Marge d'un demi-pas : une minuterie un peu en avance ne saute pas son tour.
+    if (!close && now - trafficAnimatedAt
+        < TRAFFIC_ANIMATION_MS - TRAFFIC_CLOSE_ANIMATION_MS / 2) return;
+    trafficAnimatedAt = now;
     for (const entry of traffic) placeTraffic(entry, now);
     draw();
   }
 
   function startTrafficAnimation() {
     if (trafficTimer === null && traffic.length) {
-      trafficTimer = setInterval(animateTraffic, TRAFFIC_ANIMATION_MS);
+      trafficTimer = setInterval(animateTraffic, TRAFFIC_CLOSE_ANIMATION_MS);
     }
   }
 
@@ -1574,6 +1679,21 @@ const MAP = (() => {
       const now = performance.now();
       const wall = Date.now() / 1000;
       const previous = new Map(traffic.map((entry) => [trafficKey(entry), entry]));
+      if (trafficPolledAt === null || now - trafficPolledAt > TRAFFIC_POLL_GAP_S * 1000) {
+        trafficIntervals = [];
+        trafficFeedAt = now;
+      } else if ((Array.isArray(list) ? list : []).some((entry) => {
+        const known = previous.get(trafficKey(entry));
+        return known && (known.baseLatitude !== entry.latitude
+          || known.baseLongitude !== entry.longitude);
+      })) {
+        // La carte interroge toutes les quinze secondes une source qui a son
+        // propre pas : le plus long des deux derniers écarts évite un arrêt.
+        trafficIntervals = [...trafficIntervals.slice(-1), (now - trafficFeedAt) / 1000];
+        trafficFeedAt = now;
+      }
+      trafficPolledAt = now;
+      const intervalS = Math.min(TRAFFIC_EXTRAPOLATION_S, Math.max(0, ...trafficIntervals));
       traffic = (Array.isArray(list) ? list : [])
         .filter((entry) => (
           Number.isFinite(entry?.latitude) && Number.isFinite(entry?.longitude)
@@ -1595,12 +1715,34 @@ const MAP = (() => {
             offsetLatitude: same ? known.offsetLatitude : 0,
             offsetLongitude: same ? known.offsetLongitude : 0,
             offsetHeading: same ? known.offsetHeading : 0,
+            glide: same && trafficGrounded(entry) ? known.glide : undefined,
+            displayHeading: same ? known.displayHeading : undefined,
+            placedAt: same ? known.placedAt : undefined,
           };
           if (known && !same && Number.isFinite(known.displayLatitude)) {
             const target = predictTraffic(item, now);
             const dLat = known.displayLatitude - target.latitude;
             const dLon = wrapLongitude(known.displayLongitude - target.longitude);
-            if (Math.abs(dLat) <= TRAFFIC_BLEND_MAX_DEG
+            const near = Math.abs(dLat) <= TRAFFIC_BLEND_MAX_DEG
+              && Math.abs(dLon) <= TRAFFIC_BLEND_MAX_DEG;
+            if (near && trafficGrounded(known) && trafficGrounded(item)) {
+              const { east, north } = localOffset(
+                { latitude: known.baseLatitude, longitude: known.baseLongitude }, entry
+              );
+              if (Math.hypot(east, north) >= TRAFFIC_GLIDE_MIN_MOVE_M) {
+                item.glide = trafficGlide({
+                  latitude: known.displayLatitude, longitude: known.displayLongitude,
+                  heading: known.displayHeading ?? 0,
+                }, entry, now, intervalS);
+              } else {
+                // Simple bruit de position : le roulage en cours se termine.
+                item.glide = known.glide;
+              }
+            }
+            if (item.glide) {
+              item.displayHeading = known.displayHeading;
+              item.placedAt = known.placedAt ?? now;
+            } else if (Math.abs(dLat) <= TRAFFIC_BLEND_MAX_DEG
                 && Math.abs(dLon) <= TRAFFIC_BLEND_MAX_DEG) {
               item.offsetLatitude = dLat;
               item.offsetLongitude = dLon;
@@ -1618,6 +1760,7 @@ const MAP = (() => {
     },
     clearTraffic() {
       stopTrafficAnimation();
+      trafficPolledAt = null;
       traffic = [];
       selectedTraffic = "";
       draw();

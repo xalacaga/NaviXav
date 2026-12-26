@@ -1,10 +1,22 @@
 from __future__ import annotations
 
+import atexit
 import json
+import os
+import shutil
+import tempfile
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
+import requests
+
+# Before any NaviXav import: several modules fix their paths when loaded. The
+# suite must not write in the data folder used by the development launcher.
+if not os.environ.get("NAVIXAV_DATA_DIR"):
+    _DATA = tempfile.mkdtemp(prefix="navixav-tests-")
+    os.environ["NAVIXAV_DATA_DIR"] = _DATA
+    atexit.register(shutil.rmtree, _DATA, ignore_errors=True)
 
 from navixav.config import Settings
 from navixav.live.base import PositionUnavailable
@@ -17,6 +29,33 @@ DATA_DIR = Path(__file__).parent / "data"
 # leurs repères et installations déjà résolus. Elle rend la suite de tests
 # indépendante du simulateur.
 TEST_STORE = DATA_DIR / "navdata_test.sqlite"
+
+
+@pytest.fixture(autouse=True)
+def no_simulator_and_no_network(request, monkeypatch):
+    """Only ``live_msfs`` tests may reach MSFS or the Internet.
+
+    Without this, the reproducible suite queried the pilot's open flight and
+    live weather, and its duration depended on both.
+    """
+    if request.node.get_closest_marker("live_msfs") is not None:
+        return
+
+    def offline(*_args, **_kwargs):
+        raise requests.ConnectionError("No network in the reproducible suite")
+
+    monkeypatch.setattr("navixav.msfs.client.DLL_CANDIDATES", ())
+    monkeypatch.setattr("requests.adapters.HTTPAdapter.send", offline)
+
+
+@pytest.fixture(autouse=True)
+def isolated_pmdg_licence(tmp_path, monkeypatch):
+    """No test may see the real PMDG install or a licence accepted on this PC."""
+    from navixav.live import pmdg_licence
+
+    licence = pmdg_licence.PmdgLicence(roots=[], acceptance_file=tmp_path / "pmdg_licence.json")
+    monkeypatch.setattr(pmdg_licence, "_SHARED", licence)
+    return licence
 
 
 @pytest.fixture

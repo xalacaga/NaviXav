@@ -127,7 +127,9 @@ def test_prepare_keeps_empty_release_categories_in_their_named_parameters():
     assert "Where-Object { $null -ne $_ }" in prepare
     assert "-AddedEntries $FeatureItems" in prepare
     assert "-FixedEntries $FixItems" in prepare
-    assert "-ChangedItems $Other" in prepare
+    # Les sujets de commit ne vont plus dans les notes : elles ne décrivent que
+    # l'application.
+    assert "-ChangedItems @()" in prepare
 
 
 def test_prepare_writes_one_note_per_language():
@@ -166,3 +168,20 @@ def test_localised_notes_are_attached_to_the_github_release():
     )
     assert '"RELEASE_NOTES.$_.md"' in publish
     assert "$Assets = $Packages + $LocalisedNotes" in publish
+
+
+def test_the_history_only_describes_the_application():
+    """Ni sujets de commit, ni construction, scripts de publication, git ou site."""
+    changelog = (PROJECT_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    listing = (PROJECT_ROOT / "publishing" / "flightsim-to-changelog.txt").read_text(encoding="utf-8")
+    for text in (changelog, listing):
+        for repository_vocabulary in (
+            "Correction bug", "Bug de versioning", "Configuration and test updates",
+            "GitHub CLI", "GitHub publishing", "Git exclusions", "Removed build side effects",
+            "Semantic versioning", "Official website:", "Pre-build validation",
+            "RELEASE_HIGHLIGHTS.md` is now included",
+        ):
+            assert repository_vocabulary not in text, repository_vocabulary
+    assert "### Maintenance" not in changelog
+    # Les rubriques de 1.4.8 et 1.4.9, titrées au niveau 2, ont survécu au tri.
+    assert "Flight tracking now keeps a timeline of the flight" in changelog

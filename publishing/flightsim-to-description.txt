@@ -78,7 +78,7 @@ Turning the traffic layer on is all it takes: there is no separate injection che
 
 Models come from FSLTL Base Models or AIG AI Traffic — one set or the other, never both. NaviXav only reads their aircraft.cfg and model-matching files: it never installs, updates or modifies them, and the FSLTL Injector is not required. Detection is automatic, with a manual path as a fallback, and the official FlyByWire Installer page is one click away when models are missing.
 
-NaviXav is the injection engine and removes only the SimConnect objects it created. A dedicated SimConnect connection animates existing aircraft while others are being created or removed, so movement stays smooth; the actual result still depends on your machine, your scenery and your models. Real-world traffic needs no ATC network at all: an OpenSky aircraft without a published type gets a safe generic model immediately, then adopts its exact type as soon as the registry answers.
+NaviXav is the injection engine and removes only the SimConnect objects it created. A dedicated SimConnect connection animates existing aircraft while others are being created or removed, so movement stays smooth, and taxiing aircraft roll continuously from one position report to the next instead of stopping and jumping; the actual result still depends on your machine, your scenery and your models. Real-world traffic needs no ATC network at all: an OpenSky aircraft without a published type gets a safe generic model immediately, then adopts its exact type as soon as the registry answers.
 
 🧰 MSFS toolbar panel (optional)
 
@@ -109,7 +109,7 @@ ChartFox is available as an optional extra source. Sign-in uses the system brows
 
 ⌨️ MCDU / CDU card
 
-The card adapts to the aircraft family: MCDU for Airbus, CDU for Boeing, generic FMS for the rest. It covers flight initialization, weights and fuel including ZFWCG, departure, route, arrival and approach data down to minima and RVR, with the official chart alongside. NaviXav deliberately leaves out take-off performance values that cannot be automated reliably.
+The card adapts to the aircraft family: MCDU for Airbus, CDU for Boeing, generic FMS for the rest. It covers flight initialization, weights and fuel including ZFWCG, departure, route, arrival and approach data down to minima and RVR, with the official chart alongside. It follows the aircraft actually loaded in MSFS, even when the OFP was prepared for another type. With a PMDG aircraft, the CDU can be shown on the card once you have accepted, inside NaviXav, the licence agreement shipped with the aircraft; you can withdraw that acceptance in the settings. NaviXav deliberately leaves out take-off performance values that cannot be automated reliably.
 
 🔌 Connection to MSFS 2024
 
@@ -131,7 +131,7 @@ Changing the language is immediate, and voice callouts follow it. Aeronautical a
 
 🔐 Privacy
 
-Settings, navigation database, caches, logbook and rotating diagnostic logs all stay on your computer. Logs never contain your SimBrief Pilot ID, your username or your complete route. The ChartFox token is protected by Windows DPAPI. Outbound requests are limited to what you asked for: SimBrief, map tiles, weather, pilot reports and radar images, traffic sources and aeronautical publications. Voice callouts, the ATC radio ambience and the offline radio play without any network access, and the optional speech engine runs entirely on your computer.
+Settings, navigation database, caches, logbook and rotating diagnostic logs all stay on your computer. Websites open in your browser cannot command NaviXav or read its settings, and phones or tablets on your local network only reach a fixed list of functions. Logs never contain your SimBrief Pilot ID, your username or your complete route. The ChartFox token is protected by Windows DPAPI. Outbound requests are limited to what you asked for: SimBrief, map tiles, weather, pilot reports and radar images, traffic sources and aeronautical publications. Voice callouts, the ATC radio ambience and the offline radio play without any network access, and the optional speech engine runs entirely on your computer.
 
 Please do not publish your SimBrief Pilot ID or username in public comments.
 

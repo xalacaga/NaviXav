@@ -572,7 +572,8 @@ foreach ($Locale in $Locales) {
         -Date $Date `
         -AddedEntries $FeatureItems `
         -FixedEntries $FixItems `
-        -ChangedItems $Other
+        -ChangedItems @()  # Notes et journal ne parlent que de l'application : les
+                           # sujets de commit (« Changed ») restent dans l'historique git.
 }
 $Notes = $NotesByLocale["en"]
 

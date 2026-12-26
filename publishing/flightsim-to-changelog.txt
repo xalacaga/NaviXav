@@ -28,8 +28,6 @@
 
     Callout and alarm volume: a slider in the voice settings sets the volume of voice callouts and of the taxi overspeed beep, saved on this device; releasing it plays a sample at the chosen level.
 
-    Official website: the original visual identity, layout and navigation are retained; a bilingual Updates section in the established design summarizes versions 1.5 through 1.9 and the pending release, and the site now states MSFS 2024-only compatibility.
-
     Offline tower: on departure, a simulated controller with a VHF radio effect talks to the loaded flight — line up and wait at the holding point, takeoff clearance with the measured wind once lined up, then handoff to the departure frequency after takeoff; it uses the OFP callsign (with the airline's radio callsign when known), the planned runway and the airport frequencies, speaks French at French airports when the interface is in French and English elsewhere, and stays silent when VATSIM or IVAO traffic is selected; a switch and a Listen button are in the settings; a natural voice is available as an option — offered by the installer, and downloadable from the settings for existing installations (about 90 MB, offline afterwards): the tower then speaks whole sentences synthesized on the computer, with the controller's natural phrasing; without it, recorded phrases are used.
 
     Radio and interphone for the whole flight, with the natural voice: clearance delivery at the stand (destination, SID, runway, squawk), boarding completed from the cabin crew, loadsheet ready from the ramp, pushback approved by ground then taxi clearance along the route NaviXav computed, and on arrival the stand assignment and chocks in; controllers speak on the radio with a VHF effect, the cabin and ground crew on the interphone, each with their own voice; the ground crew only accompanies native MSFS pushbacks, as GSX already voices its own.
@@ -146,8 +144,6 @@
 
 🛠️ Fixed
 
-    Pre-build validation no longer depends on the current MSFS flight or personal settings for IVAO and VATSIM traffic tests.
-
     Static traffic reserves the area around the player before limiting aircraft numbers, allowing other available stands to be used. The missing MSFS stands message now uses the actual number of stands read.
 
 🚀 [1.7.0] - 2026-09-06
@@ -194,8 +190,6 @@
     Traffic shows progress, confirmed MSFS creations and errors on the map and taxi chart; static traffic shares its cache and quickly retries unavailable stands; dedicated animation smooths movement.
 
     Traffic animation uses a dedicated SimConnect connection: position reads, presence checks and aircraft creation no longer suspend movement of existing aircraft; diagnostics record the achieved update rate and longest interval between updates.
-
-    Documentation in all eight languages now matches controls, traffic limits, MSFS-panel updates, remaining time and Fenix readings; older presentation copy is clarified.
 
     Changing a setting unrelated to traffic no longer restarts injection or existing aircraft. Source, model and active static-traffic settings still take effect. Modules share a timestamped MSFS sample for at most 250 ms; injection takes the player position and altitude from the same state. An expired sample or failed connection does not supply an old position as if it were current.
 
@@ -675,10 +669,6 @@
 
     The map banner shows indicated airspeed, altitude, vertical speed, outside air temperature and flight phase.
 
-🛠️ Fixed
-
-    `RELEASE_HIGHLIGHTS.md` is now included in version commits.
-
 🚀 [1.3.0] - 2026-07-30
 ✨ Added
 
@@ -729,16 +719,6 @@
 
     Application updates.
 
-🚀 [0.7.0] - 2026-07-29
-✨ Added
-
-    Configuration and test updates.
-
-🚀 [0.6.0] - 2026-07-29
-✨ Added
-
-    Configuration and test updates.
-
 🚀 [0.5.0] - 2026-07-26
 ✨ Added
 
@@ -758,26 +738,6 @@
 ✨ Added
 
     Map customisation and distribution reliability improvements.
-
-🛠️ Fixed
-
-    Removed build side effects.
-
-🚀 [0.3.2] - 2026-07-26
-🛠️ Fixed
-
-    Corrected PowerShell accent handling.
-
-    Added a Windows release launcher.
-
-    Improved GitHub release detection reliability.
-
-🚀 [0.3.1] - 2026-07-26
-🛠️ Fixed
-
-    Improved GitHub publishing reliability.
-
-    Located GitHub CLI after installation through Winget.
 
 🚀 [0.3.0] - 2026-07-26
 ✨ Added
@@ -806,8 +766,6 @@
 
     Automatic updates from GitHub Releases with confirmation and SHA-256 validation.
 
-    Semantic versioning and automated release-note generation.
-
     A responsive Windows window and an interface in eight languages.
 
     Latest SimBrief OFP, mapped route, official charts, MCDU card, QNH, minima and approach data.
@@ -827,11 +785,3 @@
     Filtered overly dense ground detail.
 
     Added WebView2 checks and a non-intrusive, application-private SimConnect connector.
-
-🔄 Maintenance
-
-    Installer, portable archive and SHA-256 checksums.
-
-    Detailed documentation in French, English, German, Spanish, Italian, Portuguese, Dutch and Polish.
-
-    Git exclusions for local Claude, Codex and Graphify data, caches and build artifacts.

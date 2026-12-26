@@ -59,9 +59,9 @@ earlier remain under Apache 2.0 — never describe the current code that way.
 
 ### Suggested tags
 
-IFR · SimBrief · SimConnect · Flight Planning · Flight Tracking · Traffic ·
-VATSIM · IVAO · Weather · METAR · Ground Taxi · MCDU · CDU · Moving Map ·
-Navigation · MSFS 2024 · Utility
+MSFS 2024 · IFR · SimBrief · Flight Planning · Flight Tracking · Camera ·
+Cinematic · Turbulence · GSX · ATC · Traffic · VATSIM · IVAO · Weather ·
+METAR · Ground Taxi · MCDU · Moving Map · SimConnect · Utility
 
 ### Thumbnail text
 

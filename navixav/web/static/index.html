@@ -932,6 +932,17 @@
           <button id="chartfox-disconnect" class="icon-btn hidden" type="button">Déconnecter</button>
         </div>
       </section>
+      <section id="pmdg-settings" class="chartfox-settings settings-wide hidden" aria-labelledby="pmdg-settings-title">
+        <div>
+          <h3 id="pmdg-settings-title">SDK PMDG</h3>
+          <p id="pmdg-settings-help">Une fois le contrat PMDG accepté, la fiche MCDU affiche le CDU des avions PMDG. Rien n’est jamais commandé dans l’avion.</p>
+        </div>
+        <div class="chartfox-settings-actions">
+          <span id="pmdg-settings-status" class="badge">Contrat non accepté</span>
+          <button id="pmdg-licence-open" class="btn-primary" type="button">Lire le contrat</button>
+          <button id="pmdg-licence-revoke" class="icon-btn hidden" type="button">Retirer l’acceptation</button>
+        </div>
+      </section>
       </div>
     </details>
     <details class="aircraft-settings" name="settings-group">
@@ -1001,6 +1012,23 @@
   </div>
   <nav id="guide-contents" class="guide-contents"></nav>
   <div id="guide-body" class="changelog-body guide-body"></div>
+</dialog>
+
+<!-- Contrat PMDG (§ 1.t) : lu dans l'installation de l'avion, jamais livré
+     avec NaviXav. Le CDU PMDG n'est pas lu avant son acceptation. -->
+<dialog id="pmdg-licence-dialog" class="settings-dialog changelog-dialog" aria-labelledby="pmdg-licence-title">
+  <div class="settings-head">
+    <div>
+      <h2 id="pmdg-licence-title">Contrat de licence PMDG</h2>
+      <p id="pmdg-licence-intro">Un avion PMDG est installé. Pour afficher son CDU par le SDK PMDG, NaviXav doit vous faire accepter le contrat de l’éditeur. Sans acceptation, la fiche MCDU reste vide sur les avions PMDG.</p>
+    </div>
+    <button type="button" id="pmdg-licence-close" class="icon-btn" aria-label="Fermer">×</button>
+  </div>
+  <pre id="pmdg-licence-text" class="changelog-body pmdg-licence-text"></pre>
+  <div class="pmdg-licence-actions">
+    <button type="button" id="pmdg-licence-decline" class="icon-btn">Refuser</button>
+    <button type="button" id="pmdg-licence-accept" class="btn-primary">J’accepte le contrat PMDG</button>
+  </div>
 </dialog>
 
 <dialog id="changelog-dialog" class="settings-dialog changelog-dialog">

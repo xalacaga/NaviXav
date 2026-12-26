@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -283,6 +284,11 @@ TAXI_POINT_KINDS = {
 }
 
 
+_SCHEMA_TABLES = frozenset(
+    re.findall(r"CREATE TABLE IF NOT EXISTS (\w+)", SCHEMA)
+)
+
+
 def connect(path: Path | str | None = None) -> sqlite3.Connection:
     """Ouvre la base NaviXav, en la créant au besoin."""
     target = Path(path) if path else DEFAULT_STORE
@@ -290,6 +296,11 @@ def connect(path: Path | str | None = None) -> sqlite3.Connection:
     connection = sqlite3.connect(target, check_same_thread=False)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
+    if _is_current(connection):
+        # L'interface rouvre cette base toutes les trois secondes : réécrire
+        # la version à chaque fois usait le disque et prenait le verrou
+        # d'écriture pendant un import.
+        return connection
     _migrate(connection)
     connection.executescript(SCHEMA)
     _purge_pseudo_fixes(connection)
@@ -299,6 +310,18 @@ def connect(path: Path | str | None = None) -> sqlite3.Connection:
     )
     connection.commit()
     return connection
+
+
+def _is_current(connection: sqlite3.Connection) -> bool:
+    """Schéma complet, à jour et déjà réparé : il n'y a rien à écrire."""
+    tables = set(_table_names(connection))
+    return (
+        _SCHEMA_TABLES <= tables
+        and _schema_version(connection) == SCHEMA_VERSION
+        and connection.execute(
+            "SELECT 1 FROM meta WHERE key = 'pseudo_fix_purge'"
+        ).fetchone() is not None
+    )
 
 
 # Colonnes ajoutées après coup, avec la version de schéma qui les introduit.

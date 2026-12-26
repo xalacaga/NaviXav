@@ -33,6 +33,7 @@ from navixav.aircraft.documents import checked_document, document_inventory, sea
 from navixav.aircraft.scaffold import write_entry
 from navixav.aircraft.procedures import procedure_payload
 from navixav.changelog import load_changelog
+from navixav.live.pmdg_licence import shared_licence as shared_pmdg_licence
 from navixav.chart import build_chart
 from navixav.chartfox import ChartFoxClient, ChartFoxError
 from navixav.ground import (
@@ -90,6 +91,8 @@ from navixav.traffic.opensky import OpenSkyClient, OpenSkyError
 from navixav.traffic.service import TrafficService
 from navixav.vatsim import VatsimClient, VatsimError
 from navixav.updater import GitHubUpdater, UpdateError
+from navixav.web.origin_guard import foreign_request
+from navixav.web.remote_access import remote_allowed
 from navixav.weather.briefing import build_briefing
 from navixav.weather.radar import RadarFeed
 from navixav.weather.pirep import PirepFeed, bounding_box
@@ -199,6 +202,10 @@ class SettingsRequest(BaseModel):
     lan_enabled: bool = False
     turbulence_enabled: bool = False
     turbulence_intensity_pct: int = Field(default=100, ge=25, le=200)
+
+
+class PmdgLicenceRequest(BaseModel):
+    sha256: str = Field(min_length=64, max_length=64)
 
 
 class CameraFramingRequest(BaseModel):
@@ -494,6 +501,14 @@ def create_app(
     @app.middleware("http")
     async def log_relevant_requests(request: Request, call_next):
         """Journalise les lenteurs et erreurs sans saturer le fichier."""
+        if foreign_request(request.url.path, request.headers):
+            LOGGER.warning(
+                "Requête d'un autre site refusée : %s %s",
+                request.method, request.url.path,
+            )
+            return PlainTextResponse(
+                "Requête refusée : elle ne vient pas de NaviXav.", status_code=403
+            )
         remote_client = not _is_loopback(request.client.host if request.client else None)
         if remote_client:
             # Aucun jeton n'est demandé : le service n'est joignable que si
@@ -506,32 +521,10 @@ def create_app(
                     "sur le PC.",
                     status_code=403,
                 )
-            chartfox_chart_request = request.url.path.startswith("/api/charts/") and (
-                request.query_params.get("source") == "chartfox"
-                or request.query_params.get("provider") == "chartfox"
-            )
-            if request.url.path.startswith("/api/chartfox/") or chartfox_chart_request or request.url.path == (
-                "/oauth/chartfox/callback"
-            ) or request.url.path in {
-                "/api/settings",
-                "/api/aircraft/survey",
-                "/api/aircraft/select-folder",
-                "/api/aircraft/scaffold",
-                "/api/simbrief/new",
-                "/api/support/open",
-                "/api/fsltl/download",
-                "/api/aig/download",
-                "/api/update/install",
-                "/api/shutdown",
-                "/api/landing/card",
-                "/api/logbook/import",
-                "/api/logbook/export",
-            } or (
-                request.url.path == "/api/logbook" and request.method != "GET"
-            ) or request.url.path.startswith("/api/panel/") or (
-                request.url.path.startswith("/api/msfs-panel/")
-            ) or (
-                request.url.path == "/api/plan" and request.method == "POST"
+            # Liste d'autorisation : une route ajoutée reste fermée aux tablettes
+            # tant qu'elle n'est pas inscrite dans remote_access.
+            if not remote_allowed(
+                request.method, request.scope["path"], request.query_params
             ):
                 return PlainTextResponse(
                     "Cette commande est réservée à l’application sur le PC.",
@@ -2036,6 +2029,33 @@ def create_app(
                 for key, entries in found.items()
             },
         }
+
+    @app.get("/api/pmdg/licence")
+    def pmdg_licence(text: bool = False) -> dict[str, object]:
+        """Contrat PMDG lu dans l'installation de l'avion (§ 1.t du contrat).
+
+        Le CDU PMDG n'est pas lu tant que l'utilisateur ne l'a pas accepté
+        manuellement ; le texte n'est jamais livré avec NaviXav.
+        """
+        licence = shared_pmdg_licence().status(with_text=text)
+        return {
+            "installed": licence.installed,
+            "available": bool(licence.sha256),
+            "accepted": licence.accepted,
+            "sha256": licence.sha256,
+            "text": licence.text if text else "",
+        }
+
+    @app.post("/api/pmdg/licence")
+    def accept_pmdg_licence(request: PmdgLicenceRequest) -> dict[str, object]:
+        if not shared_pmdg_licence().accept(request.sha256):
+            raise HTTPException(status_code=409, detail="Le contrat PMDG a changé : relisez-le.")
+        return {"accepted": True}
+
+    @app.delete("/api/pmdg/licence")
+    def revoke_pmdg_licence() -> dict[str, object]:
+        shared_pmdg_licence().revoke()
+        return {"accepted": False}
 
     @app.get("/api/changelog")
     def changelog() -> dict[str, object]:
