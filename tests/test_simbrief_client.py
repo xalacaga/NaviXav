@@ -42,7 +42,7 @@ class _FakeSession:
 
 def _client(response: _FakeResponse, **kwargs) -> SimBriefClient:
     return SimBriefClient(
-        pilot_id=kwargs.pop("pilot_id", "602151"),
+        pilot_id=kwargs.pop("pilot_id", "123456"),
         session=_FakeSession(response),
         **kwargs,
     )
@@ -57,7 +57,7 @@ def test_no_flight_plan_on_file_is_explained():
     response = _FakeResponse(
         {
             "fetch": {
-                "userid": "602151",
+                "userid": "123456",
                 "status": "Error: No flight plan on file for the specified user",
             }
         },
@@ -85,8 +85,8 @@ def test_successful_fetch_returns_payload():
 
 def test_pilot_id_is_sent_as_userid():
     session = _FakeSession(_FakeResponse({"fetch": {"status": "Success"}}))
-    SimBriefClient(pilot_id="602151", session=session).fetch_latest()
-    assert session.params["userid"] == "602151"
+    SimBriefClient(pilot_id="123456", session=session).fetch_latest()
+    assert session.params["userid"] == "123456"
     assert "username" not in session.params
 
 
