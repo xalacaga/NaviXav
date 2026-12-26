@@ -1,17 +1,24 @@
-# NaviXav 2.5.0
+# NaviXav 2.6.0
 
-Publié le 2026-11-15.
+Publié le 2026-12-26.
 
 ## Nouveautés
 
-- Caméra cinématique : un bouton Caméra, désormais à gauche de la barre d’outils à côté de Turbulence et qui affiche le plan à l’image, ouvre une régie compacte qui filme votre avion dans MSFS 2024. Le réalisateur automatique choisit les plans selon la phase du vol — orbite au parking, spectateur au bord de la piste pendant la course au décollage, caméra qui attend l’avion au point de toucher prévu en courte finale, passages et poursuite près du sol, patrouille en route — et coupe au décollage ou dès que l’avion est passé. Le plan Tour filme depuis la vraie tour de contrôle de l’aérodrome de départ ou d’arrivée et zoome à mesure que l’avion s’éloigne. Vous pouvez fixer l’un des six plans, passer au suivant, garder le plan en cours, choisir un rythme posé, normal ou nerveux, choisir les plans permis au réalisateur, remplacer les coupes franches par des travellings qui tournent autour de l’avion, et rendre la vue au pilote d’un clic, en retrouvant la vue extérieure si c’était la vôtre. Les distances suivent l’envergure, les passages visent l’endroit où l’avion sera vraiment, les caméras posées ne descendent jamais sous le sol, et une tablette du réseau local peut aussi tenir la régie. Une section Cadrage règle en direct la distance, la hauteur et l’angle de chaque plan, avec une remise à zéro pour un plan ou pour tous. La caméra garde le champ de vision de votre propre vue MSFS, si bien que l’image n’est jamais déformée comme par un fisheye, et les distances par défaut sont celles d’un avion-caméra de ligne : orbite de 35 à 80 m, poursuite de 25 à 55 m, patrouille à une trentaine de mètres, adaptées à la taille de l’avion. Chaque choix de rythme et d’enchaînement s’explique sous ses boutons, avec la durée des plans qu’il donne.
-- Turbulence ressentie : NaviXav peut désormais vous faire ressentir la turbulence dans MSFS. L’intensité vient du cisaillement de vent prévu par l’OFP, des PIREP et AIREP récents près de la route, de ce que montre le simulateur (nuages, précipitations, cisaillement, vent fort à basse altitude) et du relief au vent, qui lève des ondes orographiques par vent fort. Chaque rafale soulève ou enfonce l’avion, des petits à-coups de la turbulence légère aux fortes secousses de la sévère, avec des niveaux calibrés par une mesure en vol. Désactivée par défaut, réglable de 25 à 200 %, jamais au sol et progressive entre 200 et 500 ft sol ; l’écriture s’arrête aussitôt si l’avion prend une attitude anormale, rien n’est écrit pendant la pause active de MSFS, et la fenêtre Turbulence affiche l’effet mesuré dans le simulateur.
-- La turbulence s’active et se règle en vol depuis un nouveau bouton de la barre d’outils, sans ouvrir les paramètres, et s’accompagne de sons de cabine créés pour NaviXav : un grondement de structure qui suit l’intensité et, à chaque secousse marquée, un coup sourd dans le plancher, le cliquetis des coffres à bagages et le craquement des panneaux. Les sons se règlent sur chaque appareil et se taisent au sol ou en pause.
+- Contrat de licence PMDG : NaviXav affiche désormais le contrat fourni avec votre avion PMDG et n'affiche le CDU PMDG dans la fiche MCDU qu'après votre acceptation, révocable dans les paramètres.
 
 ## Corrections
 
-- Ouverture plus rapide : avec certaines arrivées, comme Paris-Orly, le plan mettait plus de 30 secondes à s’afficher à chaque lancement, car NaviXav redemandait à MSFS un repère d’approche construit sur une piste qu’il avait déjà écarté ; il s’en souvient désormais et le plan s’affiche en deux secondes environ.
-- Pendant le débarquement GSX au poste d’arrivée, la vue de l’escale affiche de nouveau la passerelle, les escaliers et les tapis à bagages, et les sièges se libèrent depuis les portes au fil de la sortie des passagers, au lieu de considérer l’avion comme parti de son poste de départ.
-- Barre du haut épurée : Paramètres reste à portée de main tandis que l’apparence, la recherche de mise à jour, le soutien et Quitter passent dans un menu ⋯, une mise à jour disponible apparaît d’elle-même dans la barre, les icônes sont plus grandes et à trait fin, et dans les réglages audio du cockpit la liste des voix ne passe plus sous le curseur de volume.
+- Le module Escale dessine désormais l'avion réellement chargé dans MSFS, même si le plan de vol SimBrief a été préparé pour un autre type.
+- La fiche MCDU présente désormais le système de l'avion réellement chargé dans MSFS, CDU Boeing compris, et non le type du plan de vol SimBrief ; elle suit aussi un changement d'appareil.
+- L'alarme « Calage STD non réglé » ne se déclenche plus sur les avions, comme le PMDG 737, dont l'altimètre est calé en STD 1013 hPa sans signaler le mode STD à MSFS.
+- METAR en direct : avec ce réglage, les pistes en service sont désormais choisies d'après l'observation actuelle, et non d'après celle, plus ancienne, du plan de vol SimBrief.
+- Quand un METAR ne donne pas le vent (/////KT), le vent de sa tendance TEMPO ou BECMG n'est plus pris pour le vent actuel.
+- Sécurité : un site web ouvert dans votre navigateur ne peut plus envoyer de commandes à NaviXav ni lire ses paramètres.
+- Une seule valeur invalide dans le fichier de paramètres n'efface plus tous les réglages, compte SimBrief compris ; un fichier endommagé est mis de côté au lieu d'être écrasé.
+- NaviXav n'écrit plus dans sa base de navigation toutes les trois secondes pendant son fonctionnement.
+- Accès téléphone et tablette : les appareils du réseau local n'ont plus accès qu'à une liste précise de fonctions ; tout le reste est réservé au PC.
+- Trafic injecté : les avions au roulage avancent désormais de façon continue entre deux relevés de position, au lieu de s'arrêter puis de bondir.
+- Carte : les avions au roulage avancent désormais de façon continue entre deux relevés de position, au lieu de se figer puis de bondir, et ceux de VATSIM ne dérivent plus au-delà de leur position publiée.
+- Guide d'utilisation : les réglages Turbulence, jusqu'ici absents, sont désormais décrits.
 
 L'installateur est vérifié par sa somme de contrôle SHA-256 avant toute mise à jour automatique.

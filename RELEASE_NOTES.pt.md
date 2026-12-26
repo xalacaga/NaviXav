@@ -1,17 +1,24 @@
-# NaviXav 2.5.0
+# NaviXav 2.6.0
 
-Publicado em 2026-11-15.
+Publicado em 2026-12-26.
 
 ## Novidades
 
-- Câmara cinematográfica: um botão Câmara, agora à esquerda da barra de ferramentas junto a Turbulência e que mostra o plano no ar, abre uma régie compacta que filma o seu avião no MSFS 2024. O realizador automático escolhe os planos conforme a fase do voo — órbita no estacionamento, um spotter à beira da pista durante a corrida de descolagem, uma câmara à espera no ponto de toque previsto em final curta, passagens e perseguição perto do solo, formação em rota — e corta na descolagem ou assim que o avião passou. O plano Torre filma a partir da verdadeira torre de controlo do aeródromo de partida ou de chegada e faz zoom à medida que o avião se afasta. Pode fixar um dos seis planos, passar ao seguinte, manter o plano atual, escolher um ritmo calmo, normal ou dinâmico, escolher os planos permitidos ao realizador, substituir os cortes por travellings que contornam o avião e devolver a vista ao piloto com um clique, regressando à vista exterior se era a sua. As distâncias seguem a envergadura, as passagens apontam para onde o avião estará realmente, as câmaras fixas nunca ficam abaixo do solo e um tablet da rede local também pode controlar a câmara. Uma secção Enquadramento ajusta em direto a distância, a altura e o ângulo de cada plano, com reposição para um plano ou para todos. A câmara mantém o campo de visão da sua própria vista do MSFS, pelo que a imagem nunca fica deformada como um olho de peixe, e as distâncias predefinidas são as de um avião de filmagem de linha: órbita de 35 a 80 m, perseguição de 25 a 55 m, formação a cerca de 30 m, adaptadas ao tamanho do avião. Cada opção de ritmo e de transição explica-se sob os seus botões, com a duração dos planos que dá.
-- Turbulência sentida: o NaviXav pode agora fazê-lo sentir a turbulência no MSFS. A intensidade vem do cisalhamento previsto no OFP, dos PIREP e AIREP recentes perto da rota, do que o simulador mostra (nuvens, precipitação, cisalhamento, vento forte a baixa altitude) e do relevo a barlavento, que gera ondas orográficas com vento forte. Cada rajada levanta ou afunda o avião, de pequenos solavancos a sacudidelas severas, com níveis calibrados por uma medição em voo. Desativada por predefinição, ajustável de 25 a 200 %, nunca no solo e progressiva entre 200 e 500 ft acima do solo; a escrita para de imediato se o avião tomar uma atitude anormal, nada é escrito durante a pausa ativa do MSFS, e a janela Turbulência mostra o efeito medido no simulador.
-- A turbulência ativa-se e regula-se em voo a partir de um novo botão da barra de ferramentas, sem abrir as definições, e vem acompanhada de sons de cabine criados para o NaviXav: um ronco da estrutura que segue a intensidade e, a cada solavanco marcado, uma pancada surda no piso, o chocalhar dos compartimentos de bagagem e o ranger dos painéis. Os sons regulam-se em cada dispositivo e calam-se no solo ou em pausa.
+- Contrato de licença PMDG: o NaviXav mostra agora o contrato fornecido com o seu avião PMDG e só mostra o CDU PMDG na ficha MCDU depois da sua aceitação, que pode ser retirada nas definições.
 
 ## Correções
 
-- Abertura mais rápida: com algumas chegadas, como Paris-Orly, o plano demorava mais de 30 segundos a aparecer em cada arranque porque o NaviXav voltava a pedir ao MSFS um ponto de aproximação baseado na pista já descartado; agora lembra-se dele e o plano aparece em cerca de dois segundos.
-- Durante o desembarque GSX na posição de chegada, a vista de escala volta a mostrar a manga, as escadas e as passadeiras de bagagem, e os lugares esvaziam-se a partir das portas à medida que os passageiros saem, em vez de considerar o avião como tendo deixado a posição de partida.
-- Barra superior mais limpa: Definições fica à mão enquanto a aparência, a procura de atualizações, o apoio e Sair passam para um menu ⋯, uma atualização disponível aparece sozinha na barra, os ícones são maiores e de traço fino, e nas definições de áudio do cockpit a lista de vozes já não fica por baixo do cursor de volume.
+- O módulo Escala mostra agora o avião realmente carregado no MSFS, mesmo que o plano de voo do SimBrief tenha sido preparado para outro tipo.
+- A ficha MCDU apresenta agora o sistema do avião realmente carregado no MSFS, CDU Boeing incluído, em vez do tipo do plano de voo do SimBrief, e acompanha uma troca de avião.
+- O alerta «Ajuste padrão não selecionado» deixa de disparar em aviões como o PMDG 737 cujo altímetro está em STD 1013 hPa sem comunicar o modo STD ao MSFS.
+- METAR em direto: com esta definição, as pistas em uso passam a ser escolhidas pela observação atual e não pela do plano de voo SimBrief, mais antiga.
+- Quando um METAR não indica o vento (/////KT), o vento da tendência TEMPO ou BECMG deixa de ser tomado pelo vento atual.
+- Segurança: um site aberto no seu navegador deixa de poder enviar comandos ao NaviXav ou ler as suas definições.
+- Um único valor inválido no ficheiro de definições deixa de repor todas as definições, incluindo a conta SimBrief; um ficheiro danificado é posto de lado em vez de ser substituído.
+- O NaviXav deixa de escrever na sua base de navegação a cada três segundos enquanto está em execução.
+- Acesso por telefone e tablet: os dispositivos da rede local só podem usar uma lista precisa de funções; tudo o resto fica reservado ao PC.
+- Tráfego injetado: os aviões em rolagem avançam agora de forma contínua entre dois relatórios de posição, em vez de pararem e depois saltarem.
+- Mapa: os aviões em rolagem avançam agora de forma contínua entre dois relatórios de posição, em vez de ficarem parados e depois saltarem, e os do VATSIM deixam de derivar para além da posição publicada.
+- Guia de utilização: as definições de turbulência, até agora ausentes, passam a estar descritas.
 
 O instalador é verificado através da sua soma de verificação SHA-256 antes de qualquer atualização automática.

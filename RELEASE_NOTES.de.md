@@ -1,17 +1,24 @@
-# NaviXav 2.5.0
+# NaviXav 2.6.0
 
-Veröffentlicht am 2026-11-15.
+Veröffentlicht am 2026-12-26.
 
 ## Neu
 
-- Kinokamera: Eine Kamera-Schaltfläche, jetzt links in der Symbolleiste neben Turbulenz und mit der laufenden Einstellung, öffnet einen kompakten Regieraum, der dein Flugzeug in MSFS 2024 filmt. Die automatische Regie wählt die Einstellungen passend zur Flugphase — Orbit an der Parkposition, ein Spotter am Pistenrand beim Startlauf, eine Kamera, die im kurzen Endanflug am erwarteten Aufsetzpunkt wartet, Vorbeiflüge und Verfolgung in Bodennähe, Formationsflug im Reiseflug — und schneidet beim Abheben oder sobald das Flugzeug vorbeigeflogen ist. Die Tower-Einstellung filmt vom echten Kontrollturm des Abflug- oder Zielflugplatzes und zoomt nach, während sich das Flugzeug entfernt. Du kannst eine von sechs Einstellungen festlegen, zur nächsten schneiden, die laufende Einstellung halten, ein ruhiges, normales oder lebhaftes Tempo wählen, die erlaubten Einstellungen der Regie bestimmen, harte Schnitte durch Kamerafahrten um das Flugzeug ersetzen und die Ansicht mit einem Klick an den Piloten zurückgeben, zurück in die Außenansicht, falls du dort warst. Die Abstände richten sich nach der Spannweite, Vorbeiflüge zielen dorthin, wo das Flugzeug tatsächlich sein wird, feste Kameras gehen nie unter den Boden, und auch ein Tablet im lokalen Netzwerk kann die Kamera steuern. Ein Bereich Bildausschnitt stellt Abstand, Höhe und Winkel jeder Einstellung live ein, mit Zurücksetzen für eine oder alle Einstellungen. Die Kamera behält das Sichtfeld Ihrer eigenen MSFS-Ansicht, sodass das Bild nie wie ein Fischauge verzerrt wird, und die Standardabstände sind die eines Kameraflugzeugs für Verkehrsflugzeuge: Orbit 35 bis 80 m, Verfolgung 25 bis 55 m, Formation etwa 30 m, an die Größe des Flugzeugs angepasst. Jede Wahl von Tempo und Übergang erklärt sich unter ihren Schaltflächen, mit der Länge der Einstellungen.
-- Gefühlte Turbulenz: NaviXav lässt Sie Turbulenz jetzt in MSFS spüren. Die Stärke ergibt sich aus der im OFP vorhergesagten Windscherung, aktuellen PIREP und AIREP nahe der Route, dem, was der Simulator zeigt (Wolken, Niederschlag, Windscherung, starker Wind in Bodennähe), und dem Gelände im Luv, das bei starkem Wind Leewellen erzeugt. Jede Böe hebt oder senkt das Flugzeug, von leichten Stößen bis zu schweren Schlägen, mit im Flug gemessen kalibrierten Stufen. Standardmäßig aus, von 25 bis 200 % einstellbar, nie am Boden und zwischen 200 und 500 ft über Grund eingeblendet; das Schreiben stoppt sofort bei einer abnormalen Fluglage, während der aktiven Pause von MSFS wird nichts geschrieben, und das Turbulenzfenster zeigt die im Simulator gemessene Wirkung.
-- Turbulenz lässt sich im Flug über eine neue Schaltfläche in der Symbolleiste einschalten und einstellen, ohne die Einstellungen zu öffnen, und wird von eigens für NaviXav erstellten Kabinengeräuschen begleitet: ein Grollen der Struktur, das der Intensität folgt, und bei jedem deutlichen Stoß ein dumpfer Schlag im Boden, klappernde Gepäckfächer und knarzende Verkleidungen. Die Geräusche werden pro Gerät eingestellt und verstummen am Boden oder bei Pause.
+- PMDG-Lizenzvertrag: NaviXav zeigt jetzt den mit Ihrem PMDG-Flugzeug gelieferten Vertrag an und zeigt die PMDG-CDU auf der MCDU-Karte erst nach Ihrer Zustimmung, die in den Einstellungen widerrufen werden kann.
 
 ## Behoben
 
-- Schnelleres Öffnen: Bei manchen Anflügen, etwa Paris-Orly, brauchte der Plan bei jedem Start über 30 Sekunden, weil NaviXav MSFS immer wieder nach einem bereits verworfenen pistenbezogenen Anflugpunkt fragte; jetzt merkt es ihn sich und der Plan erscheint in etwa zwei Sekunden.
-- Beim GSX-Aussteigen an der Ankunftsposition zeigt die Vorfeldansicht wieder Fluggastbrücke, Treppen und Gepäckbänder, und die Sitze leeren sich von den Türen her, während die Passagiere aussteigen, statt das Flugzeug als von seiner Abflugposition abgerollt zu behandeln.
-- Aufgeräumte obere Leiste: Einstellungen bleibt griffbereit, während Darstellung, Update-Suche, Unterstützung und Beenden in ein ⋯-Menü wandern, ein verfügbares Update erscheint von selbst in der Leiste, die Symbole sind größer und fein gezeichnet, und in den Cockpit-Audioeinstellungen liegt die Stimmenliste nicht mehr unter dem Lautstärkeregler.
+- Das Modul Abfertigung zeigt jetzt das tatsächlich in MSFS geladene Flugzeug, auch wenn der SimBrief-Flugplan für einen anderen Typ erstellt wurde.
+- Die MCDU-Karte zeigt jetzt das System des tatsächlich in MSFS geladenen Flugzeugs, Boeing-CDU eingeschlossen, statt des Typs aus dem SimBrief-Flugplan, und folgt einem Flugzeugwechsel.
+- Die Warnung „Standardeinstellung nicht gewählt“ wird nicht mehr bei Flugzeugen wie der PMDG 737 ausgelöst, deren Höhenmesser auf STD 1013 hPa steht, ohne den STD-Modus an MSFS zu melden.
+- Live-METAR: Mit dieser Einstellung werden die Betriebspisten jetzt anhand der aktuellen Beobachtung gewählt statt anhand der älteren aus dem SimBrief-Flugplan.
+- Meldet ein METAR keinen Wind (/////KT), wird der Wind aus dem TEMPO- oder BECMG-Trend nicht mehr als aktueller Wind übernommen.
+- Sicherheit: Eine im Browser geöffnete Website kann NaviXav keine Befehle mehr senden und seine Einstellungen nicht mehr lesen.
+- Ein einzelner ungültiger Wert in der Einstellungsdatei setzt nicht mehr alle Einstellungen samt SimBrief-Konto zurück; eine beschädigte Datei wird beiseitegelegt statt überschrieben.
+- NaviXav schreibt im laufenden Betrieb nicht mehr alle drei Sekunden in seine Navigationsdatenbank.
+- Zugriff per Telefon und Tablet: Geräte im lokalen Netzwerk können nur noch eine festgelegte Liste von Funktionen nutzen; alles andere bleibt dem PC vorbehalten.
+- Eingespielter Verkehr: Rollende Flugzeuge bewegen sich zwischen zwei Positionsmeldungen jetzt gleichmäßig, statt anzuhalten und dann vorzuspringen.
+- Karte: Rollende Flugzeuge bewegen sich zwischen zwei Positionsmeldungen jetzt gleichmäßig, statt stehen zu bleiben und dann zu springen, und rollende VATSIM-Flugzeuge driften nicht mehr über ihre gemeldete Position hinaus.
+- Benutzerhandbuch: Die bisher fehlenden Turbulenz-Einstellungen sind jetzt beschrieben.
 
 Das Installationsprogramm wird vor jeder automatischen Aktualisierung anhand seiner SHA-256-Prüfsumme verifiziert.

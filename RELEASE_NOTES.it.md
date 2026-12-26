@@ -1,17 +1,24 @@
-# NaviXav 2.5.0
+# NaviXav 2.6.0
 
-Pubblicato il 2026-11-15.
+Pubblicato il 2026-12-26.
 
 ## Novità
 
-- Telecamera cinematografica: un pulsante Telecamera, ora a sinistra della barra degli strumenti accanto a Turbolenza e con l’inquadratura in onda, apre una regia compatta che riprende il tuo aereo in MSFS 2024. La regia automatica sceglie le inquadrature in base alla fase di volo — orbita al parcheggio, uno spotter a bordo pista durante la corsa di decollo, una telecamera che attende l’aereo al punto di contatto previsto in finale corto, passaggi e inseguimento vicino al suolo, formazione in rotta — e stacca al decollo o appena l’aereo è passato. L’inquadratura Torre riprende dalla vera torre di controllo dell’aeroporto di partenza o di arrivo e zooma man mano che l’aereo si allontana. Puoi fissare una delle sei inquadrature, passare alla successiva, mantenere quella in corso, scegliere un ritmo calmo, normale o vivace, scegliere le inquadrature consentite alla regia, sostituire gli stacchi con carrellate attorno all’aereo e restituire la vista al pilota con un clic, tornando alla vista esterna se era la tua. Le distanze seguono l’apertura alare, i passaggi mirano dove l’aereo sarà davvero, le telecamere fisse non scendono mai sotto il suolo e anche un tablet della rete locale può gestire la regia. Una sezione Inquadratura regola dal vivo distanza, altezza e angolo di ogni inquadratura, con un ripristino per una o per tutte. La telecamera mantiene il campo visivo della tua vista MSFS, così l’immagine non si deforma mai come un fisheye, e le distanze predefinite sono quelle di un aereo da ripresa di linea: orbita da 35 a 80 m, inseguimento da 25 a 55 m, formazione a circa 30 m, adattate alla dimensione dell’aereo. Ogni scelta di ritmo e di transizione si spiega sotto i suoi pulsanti, con la durata delle inquadrature.
-- Turbolenza percepita: NaviXav ora può farti sentire la turbolenza in MSFS. L’intensità deriva dal wind shear previsto nell’OFP, dai PIREP e AIREP recenti vicino alla rotta, da ciò che mostra il simulatore (nubi, precipitazioni, wind shear, vento forte a bassa quota) e dal rilievo sopravento, che genera onde orografiche con vento forte. Ogni raffica solleva o abbassa l’aereo, dai piccoli sobbalzi alle scosse severe, con livelli tarati da una misura in volo. Disattivata per impostazione predefinita, regolabile dal 25 al 200 %, mai a terra e progressiva tra 200 e 500 ft dal suolo; la scrittura si ferma subito se l’aereo assume un assetto anomalo, nulla viene scritto durante la pausa attiva di MSFS, e la finestra Turbolenza mostra l’effetto misurato nel simulatore.
-- La turbolenza si attiva e si regola in volo da un nuovo pulsante della barra degli strumenti, senza aprire le impostazioni, ed è accompagnata da suoni di cabina creati per NaviXav: un rombo della struttura che segue l’intensità e, a ogni scossone marcato, un colpo sordo nel pavimento, il tintinnio delle cappelliere e lo scricchiolio dei pannelli. I suoni si regolano su ogni dispositivo e tacciono a terra o in pausa.
+- Contratto di licenza PMDG: NaviXav mostra ora il contratto fornito con il tuo aereo PMDG e mostra il CDU PMDG nella scheda MCDU solo dopo la tua accettazione, revocabile nelle impostazioni.
 
 ## Correzioni
 
-- Apertura più rapida: con alcuni arrivi, come Parigi-Orly, il piano impiegava oltre 30 secondi a comparire a ogni avvio perché NaviXav richiedeva di nuovo a MSFS un punto di avvicinamento basato sulla pista già scartato; ora lo ricorda e il piano compare in circa due secondi.
-- Durante lo sbarco GSX alla piazzola di arrivo, la vista di scalo mostra di nuovo il finger, le scale e i nastri bagagli, e i posti si liberano a partire dalle porte man mano che i passeggeri escono, invece di considerare l’aereo partito dalla piazzola di partenza.
-- Barra superiore più ordinata: Impostazioni resta a portata di mano mentre aspetto, ricerca aggiornamenti, supporto ed Esci passano in un menu ⋯, un aggiornamento disponibile compare da solo nella barra, le icone sono più grandi e a tratto sottile, e nelle impostazioni audio del cockpit l’elenco delle voci non finisce più sotto il cursore del volume.
+- Il modulo Scalo mostra ora l'aereo realmente caricato in MSFS, anche se il piano di volo SimBrief è stato preparato per un altro tipo.
+- La scheda MCDU presenta ora il sistema dell'aereo realmente caricato in MSFS, CDU Boeing compreso, anziché il tipo del piano di volo SimBrief, e segue un cambio di aereo.
+- L'allarme «Regolazione standard non selezionata» non scatta più su aerei come il PMDG 737 il cui altimetro è su STD 1013 hPa senza segnalare il modo STD a MSFS.
+- METAR in diretta: con questa impostazione le piste in uso vengono ora scelte in base all'osservazione attuale e non a quella, più vecchia, del piano di volo SimBrief.
+- Quando un METAR non riporta il vento (/////KT), il vento della tendenza TEMPO o BECMG non viene più preso per il vento attuale.
+- Sicurezza: un sito web aperto nel browser non può più inviare comandi a NaviXav né leggerne le impostazioni.
+- Un solo valore non valido nel file delle impostazioni non azzera più tutto, account SimBrief compreso; un file danneggiato viene messo da parte invece di essere sovrascritto.
+- NaviXav non scrive più nel proprio database di navigazione ogni tre secondi mentre è in esecuzione.
+- Accesso da telefono e tablet: i dispositivi della rete locale possono usare solo un elenco preciso di funzioni; tutto il resto è riservato al PC.
+- Traffico iniettato: gli aerei in rullaggio avanzano ora in modo continuo tra due rilevamenti di posizione, invece di fermarsi e poi balzare in avanti.
+- Mappa: gli aerei in rullaggio avanzano ora in modo continuo tra due rilevamenti di posizione, invece di bloccarsi e poi balzare, e quelli di VATSIM non vanno più oltre la posizione pubblicata.
+- Guida all'uso: le impostazioni della turbolenza, finora assenti, sono ora descritte.
 
 Il programma di installazione è verificato tramite il suo checksum SHA-256 prima di ogni aggiornamento automatico.

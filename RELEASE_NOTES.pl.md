@@ -1,17 +1,24 @@
-# NaviXav 2.5.0
+# NaviXav 2.6.0
 
-Opublikowano 2026-11-15.
+Opublikowano 2026-12-26.
 
 ## Nowości
 
-- Kamera filmowa: przycisk Kamera, teraz po lewej stronie paska narzędzi obok Turbulencji i z bieżącym ujęciem, otwiera kompaktową reżyserkę, która filmuje twój samolot w MSFS 2024. Automatyczna realizacja dobiera ujęcia do fazy lotu — orbita na stanowisku, spotter przy pasie podczas rozbiegu, kamera czekająca w przewidywanym punkcie przyziemienia na krótkiej prostej, przeloty i pościg blisko ziemi, lot w szyku na trasie — i tnie w chwili oderwania lub gdy samolot już przeleciał. Ujęcie Wieża filmuje z prawdziwej wieży kontroli lotniska odlotu lub przylotu i przybliża obraz, gdy samolot się oddala. Możesz ustalić jedno z sześciu ujęć, przejść do następnego, zatrzymać bieżące, wybrać spokojne, normalne lub dynamiczne tempo, wybrać ujęcia dozwolone dla realizatora, zastąpić cięcia najazdami wokół samolotu i jednym kliknięciem oddać widok pilotowi, wracając do widoku zewnętrznego, jeśli z niego korzystałeś. Odległości zależą od rozpiętości skrzydeł, przeloty celują tam, gdzie samolot naprawdę będzie, stałe kamery nigdy nie schodzą pod ziemię, a kamerą może też sterować tablet w sieci lokalnej. Sekcja Kadrowanie ustawia na żywo odległość, wysokość i kąt każdego ujęcia, z przywracaniem jednego lub wszystkich ujęć. Kamera zachowuje pole widzenia Twojego własnego widoku MSFS, więc obraz nigdy nie jest zniekształcony jak przez rybie oko, a domyślne odległości to te z samolotu filmowego dla samolotów liniowych: orbita od 35 do 80 m, pościg od 25 do 55 m, formacja około 30 m, dopasowane do wielkości samolotu. Każdy wybór tempa i przejścia objaśnia się pod przyciskami, z długością ujęć, jaką daje.
-- Odczuwalna turbulencja: NaviXav pozwala teraz poczuć turbulencję w MSFS. Jej siła wynika z uskoku wiatru przewidzianego w OFP, niedawnych PIREP i AIREP w pobliżu trasy, tego, co pokazuje symulator (chmury, opady, uskok wiatru, silny wiatr przy ziemi), oraz terenu po stronie nawietrznej, który przy silnym wietrze wywołuje fale górskie. Każdy podmuch unosi lub opuszcza samolot, od lekkich wstrząsów po silne szarpnięcia, z poziomami skalibrowanymi pomiarem w locie. Domyślnie wyłączona, regulowana od 25 do 200 %, nigdy na ziemi i stopniowa między 200 a 500 ft nad ziemią; zapis zatrzymuje się natychmiast przy nienormalnym położeniu samolotu, podczas aktywnej pauzy MSFS nic nie jest zapisywane, a okno Turbulencja pokazuje efekt zmierzony w symulatorze.
-- Turbulencję można włączyć i wyregulować w locie nowym przyciskiem na pasku narzędzi, bez otwierania ustawień, a towarzyszą jej dźwięki kabiny stworzone dla NaviXav: dudnienie konstrukcji zgodne z intensywnością oraz przy każdym wyraźnym wstrząsie głuche uderzenie w podłogę, grzechot schowków bagażowych i skrzypienie paneli. Dźwięki reguluje się na każdym urządzeniu i milkną na ziemi lub podczas pauzy.
+- Umowa licencyjna PMDG: NaviXav wyświetla teraz umowę dostarczoną z samolotem PMDG i pokazuje CDU PMDG na karcie MCDU dopiero po jej akceptacji, którą można wycofać w ustawieniach.
 
 ## Poprawki
 
-- Szybsze otwieranie: przy niektórych przylotach, jak Paryż-Orly, plan pojawiał się przy każdym uruchomieniu po ponad 30 sekundach, bo NaviXav ponownie pytał MSFS o odrzucony już punkt podejścia oparty na drodze startowej; teraz go pamięta i plan pojawia się w około dwie sekundy.
-- Podczas wysiadania GSX na stanowisku przylotu widok płyty ponownie pokazuje rękaw, schody i taśmy bagażowe, a miejsca zwalniają się od drzwi w miarę wychodzenia pasażerów, zamiast traktować samolot tak, jakby opuścił stanowisko odlotu.
-- Uporządkowany górny pasek: Ustawienia są pod ręką, a wygląd, szukanie aktualizacji, wsparcie i Zakończ trafiają do menu ⋯, dostępna aktualizacja sama pojawia się na pasku, ikony są większe i rysowane cienką linią, a w ustawieniach dźwięku kokpitu lista głosów nie wchodzi już pod suwak głośności.
+- Moduł Obsługa postoju pokazuje teraz samolot faktycznie załadowany w MSFS, nawet jeśli plan lotu SimBrief przygotowano dla innego typu.
+- Karta MCDU pokazuje teraz system samolotu faktycznie załadowanego w MSFS, łącznie z CDU Boeinga, zamiast typu z planu lotu SimBrief, i nadąża za zmianą samolotu.
+- Alarm „Nie wybrano nastawy standardowej” nie włącza się już w samolotach takich jak PMDG 737, których wysokościomierz jest ustawiony na STD 1013 hPa bez zgłaszania trybu STD do MSFS.
+- METAR na żywo: przy tym ustawieniu drogi startowe w użyciu są teraz wybierane według bieżącej obserwacji, a nie starszej z planu lotu SimBrief.
+- Gdy METAR nie podaje wiatru (/////KT), wiatr z trendu TEMPO lub BECMG nie jest już traktowany jako bieżący.
+- Bezpieczeństwo: strona otwarta w przeglądarce nie może już wysyłać poleceń do NaviXav ani odczytywać jego ustawień.
+- Pojedyncza błędna wartość w pliku ustawień nie kasuje już wszystkich ustawień, w tym konta SimBrief; uszkodzony plik jest odkładany na bok zamiast nadpisywany.
+- NaviXav nie zapisuje już co trzy sekundy danych do swojej bazy nawigacyjnej podczas pracy.
+- Dostęp z telefonu i tabletu: urządzenia w sieci lokalnej mogą korzystać tylko z określonej listy funkcji; wszystko inne jest zarezerwowane dla komputera.
+- Wstrzykiwany ruch: kołujące samoloty poruszają się teraz płynnie między dwoma odczytami pozycji, zamiast zatrzymywać się i przeskakiwać do przodu.
+- Mapa: kołujące samoloty poruszają się teraz płynnie między dwoma odczytami pozycji, zamiast zatrzymywać się i przeskakiwać, a samoloty z VATSIM nie dryfują już poza zgłoszoną pozycję.
+- Przewodnik użytkownika: opisano brakujące dotąd ustawienia turbulencji.
 
 Instalator jest weryfikowany za pomocą sumy kontrolnej SHA-256 przed każdą automatyczną aktualizacją.

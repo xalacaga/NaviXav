@@ -1,17 +1,24 @@
-# NaviXav 2.5.0
+# NaviXav 2.6.0
 
-Uitgebracht op 2026-11-15.
+Uitgebracht op 2026-12-26.
 
 ## Nieuw
 
-- Filmcamera: een Camera-knop, nu links in de werkbalk naast Turbulentie en met het shot dat in beeld is, opent een compacte regiekamer die je toestel in MSFS 2024 filmt. De automatische regie kiest de shots per vluchtfase — een rondje op de standplaats, een spotter langs de baan tijdens de startrol, een camera die in korte finale wacht bij het verwachte landingspunt, overvluchten en achtervolging dicht bij de grond, formatievliegen en route — en wisselt bij het loskomen of zodra het toestel voorbij is. Het Toren-shot filmt vanuit de echte verkeerstoren van het vertrek- of aankomstvliegveld en zoomt in naarmate het toestel verder weg is. Je kunt een van de zes shots vastzetten, naar het volgende gaan, het huidige shot vasthouden, een rustig, normaal of vlot tempo kiezen, kiezen welke shots de regie mag gebruiken, harde wissels vervangen door cameraritten rond het toestel en het zicht met één klik teruggeven aan de piloot, terug naar het buitenzicht als je daar was. De afstanden volgen de spanwijdte, overvluchten mikken op waar het toestel echt zal zijn, vaste camera's komen nooit onder de grond en ook een tablet op het lokale netwerk kan de camera bedienen. Een onderdeel Kadrering stelt afstand, hoogte en hoek van elk shot live in, met herstellen voor één shot of voor alle. De camera houdt het gezichtsveld van uw eigen MSFS-weergave aan, zodat het beeld nooit als een fisheye vervormt, en de standaardafstanden zijn die van een cameravliegtuig voor verkeersvliegtuigen: orbit 35 tot 80 m, achtervolging 25 tot 55 m, formatie ongeveer 30 m, aangepast aan de grootte van het toestel. Elke keuze voor tempo en overgang legt zichzelf uit onder de knoppen, met de lengte van de shots.
-- Gevoelde turbulentie: NaviXav laat u turbulentie nu voelen in MSFS. De sterkte komt van de in het OFP voorspelde windschering, recente PIREP en AIREP nabij de route, wat de simulator toont (wolken, neerslag, windschering, harde wind laag bij de grond) en het terrein bovenwinds, dat bij harde wind bergsgolven veroorzaakt. Elke windstoot tilt het toestel op of laat het zakken, van lichte schokjes tot zware klappen, met niveaus gekalibreerd door een meting tijdens de vlucht. Standaard uit, instelbaar van 25 tot 200 %, nooit op de grond en geleidelijk tussen 200 en 500 ft boven de grond; het schrijven stopt meteen bij een abnormale stand, tijdens de actieve pauze van MSFS wordt niets geschreven, en het venster Turbulentie toont het in de simulator gemeten effect.
-- Turbulentie is tijdens de vlucht in te schakelen en in te stellen via een nieuwe knop in de werkbalk, zonder de instellingen te openen, en gaat gepaard met cabinegeluiden die voor NaviXav zijn gemaakt: een gerommel van de constructie dat de intensiteit volgt en bij elke duidelijke schok een doffe klap in de vloer, rammelende bagagevakken en krakende panelen. De geluiden worden per apparaat ingesteld en zwijgen op de grond of bij pauze.
+- PMDG-licentieovereenkomst: NaviXav toont nu de overeenkomst die bij uw PMDG-toestel hoort en toont de PMDG-CDU op de MCDU-kaart pas na uw aanvaarding, die in de instellingen kan worden ingetrokken.
 
 ## Opgelost
 
-- Sneller openen: bij sommige aankomsten, zoals Parijs-Orly, duurde het plan bij elke start meer dan 30 seconden omdat NaviXav MSFS steeds opnieuw vroeg om een al afgewezen baangebonden naderingspunt; nu onthoudt het dat en verschijnt het plan in ongeveer twee seconden.
-- Tijdens het GSX-uitstappen op de aankomstpositie toont de platformweergave weer de slurf, trappen en bagagebanden, en de stoelen komen vanaf de deuren vrij naarmate de passagiers uitstappen, in plaats van het toestel te behandelen alsof het zijn vertrekpositie had verlaten.
-- Opgeruimde bovenbalk: Instellingen blijft binnen handbereik terwijl weergave, zoeken naar updates, steun en Afsluiten naar een ⋯-menu gaan, een beschikbare update verschijnt vanzelf in de balk, de pictogrammen zijn groter met een dunne lijn, en in de cockpitaudio-instellingen loopt de stemmenlijst niet meer onder de volumeschuif door.
+- De module Turnaround toont nu het vliegtuig dat echt in MSFS is geladen, ook als het SimBrief-vliegplan voor een ander type is gemaakt.
+- De MCDU-kaart toont nu het systeem van het vliegtuig dat echt in MSFS is geladen, Boeing-CDU inbegrepen, in plaats van het type uit het SimBrief-vliegplan, en volgt een wissel van toestel.
+- De waarschuwing 'Standaardinstelling niet geselecteerd' gaat niet meer af bij toestellen zoals de PMDG 737 waarvan de hoogtemeter op STD 1013 hPa staat zonder de STD-modus aan MSFS te melden.
+- Live METAR: met deze instelling worden de banen in gebruik nu gekozen op basis van de actuele waarneming in plaats van de oudere uit het SimBrief-vliegplan.
+- Als een METAR geen wind meldt (/////KT), wordt de wind uit de TEMPO- of BECMG-trend niet langer als de actuele wind gebruikt.
+- Beveiliging: een website die in uw browser openstaat kan geen opdrachten meer naar NaviXav sturen of de instellingen lezen.
+- Één ongeldige waarde in het instellingenbestand wist niet langer alle instellingen, inclusief het SimBrief-account; een beschadigd bestand wordt apart gezet in plaats van overschreven.
+- NaviXav schrijft tijdens het gebruik niet langer elke drie seconden naar zijn navigatiedatabase.
+- Toegang via telefoon en tablet: apparaten op het lokale netwerk kunnen alleen nog een vaste lijst met functies gebruiken; al het andere blijft voorbehouden aan de pc.
+- Geïnjecteerd verkeer: taxiënde vliegtuigen rijden nu vloeiend door tussen twee positiemeldingen, in plaats van te stoppen en daarna vooruit te springen.
+- Kaart: taxiënde vliegtuigen bewegen nu vloeiend tussen twee positiemeldingen, in plaats van stil te staan en daarna te verspringen, en taxiënde VATSIM-toestellen drijven niet meer voorbij hun gemelde positie.
+- Gebruikershandleiding: de turbulentie-instellingen, die tot nu toe ontbraken, worden nu beschreven.
 
 Het installatieprogramma wordt vóór elke automatische update geverifieerd aan de hand van zijn SHA-256-controlesom.
